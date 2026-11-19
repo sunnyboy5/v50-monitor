@@ -1,0 +1,5 @@
+.vercel
+.env.local
+local-test.mjs
+node_modules
+*.log

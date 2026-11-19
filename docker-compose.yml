@@ -1,0 +1,12 @@
+services:
+  v50-monitor:
+    build: .
+    container_name: v50-monitor
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    env_file:
+      - .env
+    environment:
+      PORT: "8080"
+      HOST: "0.0.0.0"

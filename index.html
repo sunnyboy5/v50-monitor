@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#05070c">
+<title>中兴 V50 随身 WiFi · 运行监控</title>
+<style>
+  :root {
+    color-scheme: light;
+    --text: #0f172a;
+    --muted: #6b7280;
+    --faint: #9ca3af;
+    --line: #e7eaef;
+    --accent: #16a34a;
+    --warn: #d97706;
+    --err: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: #f7f8fa;
+    color: var(--text);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body.locked { overflow: hidden; }
+
+  main { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 44px 0 56px; }
+
+  /* 头部 */
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); font-weight: 600;
+  }
+  .eyebrow::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; color: #0b1220; }
+  .sub { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .pill {
+    flex: none; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--muted);
+    background: #fff; border: 1px solid var(--line);
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; }
+  .pill.ok { color: #15803d; border-color: #ccebd7; background: #f4fbf6; }
+  .pill.ok .dot { background: var(--accent); }
+  .pill.warn { color: #b45309; border-color: #f2e2c4; background: #fffbf3; }
+  .pill.warn .dot { background: var(--warn); }
+  .pill.err { color: #b91c1c; border-color: #f3d1d1; background: #fef6f6; }
+  .pill.err .dot { background: var(--err); }
+
+  .glass { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+
+  /* 数据流 */
+  .flowPanel { margin-bottom: 14px; padding: 18px 20px 8px; }
+  .flowHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .flowTitle { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: #111827; }
+  .flowChips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .flowChip {
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 7px;
+    border: 1px solid var(--line); background: #fafbfc;
+    font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .flowDot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+  .scene { position: relative; height: 240px; margin-top: 8px; --flow-dur: 4.6s; }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .wire { fill: none; stroke: #cfd8e3; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .flow {
+    fill: none; stroke: #2563eb; stroke-width: 2.2; stroke-linecap: round;
+    stroke-dasharray: 6 44;
+    animation: dashMove var(--flow-dur) linear infinite;
+    transition: opacity .4s ease;
+  }
+  @keyframes dashMove { to { stroke-dashoffset: -100; } }
+  .scene.idle .flow { opacity: .45; }
+  .scene.warm .flow.trunk { stroke: #f59e0b; }
+  .scene.hot .flow.trunk { stroke: #ef4444; }
+
+  .nodeTower { position: absolute; left: 2.5%; top: 50%; width: clamp(42px, 8%, 66px); transform: translateY(-50%); text-align: center; color: #94a3b8; }
+  .towerIcon { width: 100%; }
+  .nodeLabel { margin: 6px 0 0; font-size: 11px; font-weight: 600; color: #475569; white-space: nowrap; }
+  .nodeSub { margin: 1px 0 0; font-size: 10px; color: var(--faint); }
+
+  .nodeDevice { position: absolute; left: 50%; top: 50%; width: clamp(124px, 22%, 210px); transform: translate(-50%, -50%); text-align: center; }
+  .deviceHalo, .deviceFloor { display: none; }
+  .nodeDevice img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgba(16, 24, 40, .14)); }
+  .deviceShot { position: relative; display: block; }
+  .deviceName { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: #334155; }
+  .deviceSub { margin: 0; font-size: 10px; color: var(--faint); }
+
+  .nodeClients { position: absolute; right: 2%; top: 0; bottom: 0; }
+  .client {
+    position: absolute; right: 0; transform: translateY(-50%);
+    display: flex; align-items: center; gap: 7px; min-width: 84px; padding: 7px 10px; border-radius: 9px;
+    border: 1px solid var(--line); background: #fff; color: #475569;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+    white-space: nowrap;
+  }
+  .client.ghost { border-style: dashed; background: transparent; box-shadow: none; color: var(--faint); font-size: 11px; }
+  .client.ghost::after { display: none; }
+  .client svg { width: 16px; height: 16px; flex: none; color: #64748b; }
+  .clientName { font-size: 11px; white-space: nowrap; }
+  .client::after { content: ""; width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: var(--accent); }
+
+  .hint { margin: 0; font-size: 12px; color: var(--faint); }
+
+  .testBox { margin-bottom: 14px; padding: 14px 16px; }
+  .testHead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .testTitle { font-size: 12.5px; font-weight: 600; color: #111827; }
+  .testNote { font-size: 11px; color: var(--faint); }
+  .testForm { display: flex; gap: 8px; flex-wrap: wrap; }
+  .testForm input { height: 38px; flex: 1 1 150px; font-size: 13px; border-radius: 8px; }
+  .testForm #tPort { flex: 0 0 108px; }
+  .testForm button { height: 38px; padding: 0 18px; font-size: 12.5px; border-radius: 8px; }
+
+  .tip {
+    position: fixed; z-index: 70; min-width: 176px; max-width: 264px; padding: 10px 12px;
+    border-radius: 10px; border: 1px solid var(--line); background: #fff;
+    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, .18);
+    font-size: 12px; color: var(--text); pointer-events: none;
+  }
+  .tip[hidden] { display: none; }
+  .tipTitle { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #111827; }
+  .tipRow { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; color: var(--muted); }
+  .tipRow b { font-weight: 500; color: #0f172a; font-variant-numeric: tabular-nums; text-align: right; word-break: break-all; }
+  .tipNote { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--line); font-size: 10.5px; line-height: 1.5; color: var(--faint); }
+
+  input[type="password"], select {
+    width: 100%; height: 44px; padding: 0 13px; border-radius: 10px; outline: none;
+    border: 1px solid #dfe3ea; background: #fff; color: var(--text); font: inherit; font-size: 14px;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  input[type="password"]::placeholder { color: #b6bec9; }
+  input[type="password"]:focus, select:focus { border-color: #94a3b8; box-shadow: 0 0 0 3px rgba(15, 23, 42, .06); }
+
+  button {
+    height: 44px; padding: 0 22px; border-radius: 10px; cursor: pointer;
+    border: 1px solid #0f172a; background: #0f172a; color: #fff;
+    font: inherit; font-size: 13.5px; font-weight: 500;
+    transition: background .18s, border-color .18s;
+  }
+  button:hover { background: #1e293b; }
+  button:active { transform: translateY(.5px); }
+  button:disabled { opacity: .55; cursor: default; }
+  .ghost { height: auto; padding: 5px 10px; border-radius: 8px; background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 500; }
+  .ghost:hover { background: #f3f5f8; color: var(--text); }
+
+  /* 数据卡片 */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); grid-auto-flow: dense; gap: 10px; margin-top: 14px; }
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: 6px;
+    min-height: 112px; padding: 14px 15px 13px; border-radius: 12px;
+    border: 1px solid var(--line); background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+  }
+  @media (hover: hover) { .card:hover { border-color: #d6dce5; } }
+  .card.wide { grid-column: span 2; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .ico { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: #64748b; background: #f3f5f8; }
+  .ico svg { width: 14px; height: 14px; }
+  .k { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .v {
+    font-size: 25px; font-weight: 650; line-height: 1.25; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums; word-break: break-all; color: #0b1220;
+  }
+  .v.small { font-size: 16px; font-weight: 500; }
+  .card.wide .v { font-size: 28px; }
+  .card .s { margin-top: auto; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .card.warn .s { color: #b45309; }
+  .card.err .s { color: #b91c1c; }
+
+  .bar { display: none; height: 4px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: #eef1f5; }
+  .bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: #16a34a; transition: width .4s ease; }
+  .card.warn .bar i { background: var(--warn); }
+  .card.err .bar i { background: var(--err); }
+
+  /* 原始响应 */
+  details { margin-top: 14px; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
+  summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 16px; cursor: pointer; user-select: none;
+    font-size: 12.5px; font-weight: 500; color: var(--muted);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ""; width: 6px; height: 6px; margin-right: 3px;
+    border-right: 1.5px solid #94a3b8; border-bottom: 1.5px solid #94a3b8;
+    transform: rotate(45deg) translateY(-2px); transition: transform .2s;
+  }
+  details[open] summary::after { transform: rotate(225deg) translateY(-2px); }
+  pre {
+    margin: 0; padding: 14px 16px 16px; max-height: 340px; overflow: auto;
+    border-top: 1px solid var(--line); background: #fafbfc;
+    font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: #475569;
+  }
+
+  footer {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center;
+    margin-top: 22px; font-size: 11px; color: var(--faint);
+  }
+  footer > span { display: inline-flex; align-items: center; gap: 10px; }
+
+  /* 登录层 */
+  .loginLayer {
+    position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
+    background: rgba(15, 23, 42, .28);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  .loginLayer[hidden] { display: none; }
+  .loginCard {
+    width: min(380px, 100%); padding: 28px 26px 24px; border-radius: 14px;
+    background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 24px 60px -24px rgba(15, 23, 42, .28);
+  }
+  .loginCard .eyebrow { margin-bottom: 8px; }
+  .loginCard h2 { margin: 0 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.01em; color: #0b1220; }
+  .loginSub { margin: 0 0 18px; font-size: 12.5px; color: var(--muted); }
+  .loginCard input { width: 100%; }
+  .loginCard button { width: 100%; margin-top: 10px; }
+  .loginErr { margin: 10px 0 0; font-size: 12px; color: var(--err); }
+
+  @media (max-width: 720px) {
+    main { width: min(1080px, 100% - 28px); padding: 26px 0 36px; }
+    .top { margin-bottom: 16px; }
+    h1 { font-size: 23px; }
+    .eyebrow { margin-bottom: 8px; }
+    .pill { height: 30px; }
+    .flowPanel { padding: 15px 14px 4px; }
+    .scene { height: 190px; }
+    .nodeSub { display: none; }
+    .nodeDevice { width: clamp(112px, 30%, 176px); }
+    .nodeTower { width: 40px; }
+    .nodeClients { right: 1%; }
+    .client { min-width: 0; padding: 6px 8px; gap: 6px; }
+    .clientName { font-size: 10px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .card { min-height: 104px; padding: 12px 12px 11px; }
+    .card.wide { grid-column: span 2; }
+    .card.wide .v { font-size: 24px; }
+    .v { font-size: 21px; }
+  }
+  @media (max-width: 420px) {
+    .grid { grid-template-columns: 1fr; }
+    .card.wide { grid-column: span 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <p class="eyebrow">ZTE V50 · RUN MONITOR</p>
+      <h1>中兴 V50 随身 WiFi</h1>
+      <p class="sub">运行监控 · 每 3 秒自动同步</p>
+    </div>
+    <span id="pill" class="pill"><i class="dot"></i><span id="pillText">待登录</span></span>
+  </header>
+
+  <section class="glass testBox" id="testBox" hidden>
+    <div class="testHead">
+      <span class="testTitle">测试连接</span>
+      <span class="testNote">仅本机测试，口令不写入本地存储</span>
+    </div>
+    <div class="testForm">
+      <input id="tHost" placeholder="设备 IP 或域名" autocomplete="off" spellcheck="false">
+      <input id="tPort" placeholder="端口 2333" inputmode="numeric" autocomplete="off">
+      <input id="tPwd" type="password" placeholder="UFI 口令" autocomplete="new-password">
+      <button id="tApply" type="button">连接</button>
+    </div>
+  </section>
+
+  <section class="glass panel flowPanel" aria-label="数据流拓扑">
+    <div class="flowHead">
+      <div>
+        <p class="flowTitle">实时数据流</p>
+        <p class="hint">基站 → 中兴 V50 → 接入设备</p>
+      </div>
+      <div class="flowChips">
+        <span class="flowChip"><i class="flowDot"></i><span id="rateText">↓ —</span></span>
+        <span class="flowChip"><span id="flowClients">在线 — 台</span></span>
+      </div>
+    </div>
+
+    <div class="scene" id="scene">
+      <svg class="wires" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+                <g fill="none" stroke-linecap="round">
+          <path class="wire" pathLength="100" d="M 110 150 C 240 150 320 150 470 150"/>
+          <path class="flow trunk" pathLength="100" d="M 110 150 C 240 150 320 150 470 150"/>
+          <g id="clientWires"></g>
+        </g>
+      </svg>
+
+      <div class="nodeTower" id="towerNode">
+        <svg class="towerIcon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 42 24 20l7 22"/>
+          <path d="M18.6 32h10.8M20.4 26h7.2"/>
+          <path d="M17.5 12.5a9.5 9.5 0 0 1 13 0"/>
+          <path d="M12.5 7.5a16.5 16.5 0 0 1 23 0"/>
+          <circle cx="24" cy="18" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <p class="nodeLabel">5G 基站</p>
+        <p class="nodeSub">下行链路</p>
+      </div>
+
+      <div class="nodeDevice" id="deviceNode">
+        <span class="deviceShot">
+          <span class="deviceHalo" aria-hidden="true"></span>
+          <img src="assets/v50.webp" alt="中兴 V50 随身 WiFi" width="760" height="595">
+          <span class="deviceFloor" aria-hidden="true"></span>
+        </span>
+        <p class="deviceName">中兴 V50</p>
+        <p class="deviceSub">随身 WiFi</p>
+      </div>
+
+      <div class="nodeClients" id="clientList"></div>
+    </div>
+  </section>
+
+  <section class="grid" id="grid"></section>
+
+  <details class="glass">
+    <summary>原始响应</summary>
+    <pre id="raw">尚未检查</pre>
+  </details>
+
+  <footer>
+    <span id="modeText">连接方式：服务端转发</span>
+    <span>
+      <span id="timeText">&#160;</span>
+      <button id="logout" class="ghost" type="button">退出登录</button>
+    </span>
+  </footer>
+</main>
+
+<div id="tip" class="tip" hidden></div>
+
+<div id="login" class="loginLayer" hidden>
+  <div class="glass loginCard">
+    <p class="eyebrow">ZTE V50 · RUN MONITOR</p>
+    <h2>输入访问口令</h2>
+    <p class="loginSub">口令已在服务端预置，验证通过后进入运行监控。</p>
+    <input id="loginPwd" type="password" autocomplete="current-password" spellcheck="false" placeholder="请输入口令">
+    <button id="loginBtn" type="button">进入</button>
+    <p id="loginErr" class="loginErr" hidden></p>
+  </div>
+</div>
+
+<noscript><p style="padding:16px">此页面需要启用 JavaScript。</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var pill = $('pill');
+  var pillText = $('pillText');
+  var raw = $('raw');
+  var grid = $('grid');
+  var loginLayer = $('login');
+  var loginPwd = $('loginPwd');
+  var loginBtn = $('loginBtn');
+  var loginErr = $('loginErr');
+  var logoutBtn = $('logout');
+  var testBox = $('testBox');
+  var tHost = $('tHost');
+  var tPort = $('tPort');
+  var tPwd = $('tPwd');
+
+  var state = { authed: false, busy: false, timer: null, lastDaily: null, lastAt: 0, clientSig: '', data: null, override: null };
+  var last = {};
+  var DEMO = new URLSearchParams(location.search).get('demo') === '1';
+
+  var DEMO_DATA = {
+    ms: 68,
+    version: { model: 'U30Air', nickname: '预览设备', app_ver: '4.1.5', app_ver_code: '20261010' },
+    needToken: true,
+    selinux: { selinux: 'Enforcing' },
+    device: {
+      daily_data: 123456789, monthly_data: 9876543210,
+      internal_available_storage: 5000000000, internal_used_storage: 20000000000, internal_total_storage: 25000000000,
+      cpu_temp: 47, cpu_usage: 23.5, mem_usage: 61.2,
+      current_now: -350000, voltage_now: 3900000, is_reached_data_flow_limit: false
+    },
+    deviceStatus: 200,
+    deviceError: null,
+    at: { result: '+CSQ: 25,99 OK' },
+    official: {
+      lanIp: '192.168.0.1', staNum: 4, rx: 2400000, tx: 180000,
+      cell: { provider: '中国移动', type: '5G', rsrp: -63, rsrq: -9, sinr: 21, pci: 482, cellId: '0x1A2B3C4D', band: 'n41' },
+      clients: [
+        { name: 'iPhone 15', ip: '192.168.0.12', mac: 'A4:83:E7:12:34:56', wired: false },
+        { name: 'iPad Pro', ip: '192.168.0.13', mac: 'B8:27:EB:AA:BB:CC', wired: false },
+        { name: 'MacBook', ip: '192.168.0.14', mac: '3C:22:FB:11:22:33', wired: false },
+        { name: '客厅电视', ip: '192.168.0.15', mac: 'D8:3A:DD:44:55:66', wired: true }
+      ]
+    }
+  };
+
+  var ICONS = {
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg>',
+    auth: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    device: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="9" rx="2.5"/><path d="M7 17v3M17 17v3M8 12.5h.01M12 12.5h.01"/></svg>',
+    version: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg>',
+    temp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/></svg>',
+    cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>',
+    mem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 7V5M16 7V5M8 19v-2M16 19v-2M8 12h8"/></svg>',
+    storage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>',
+    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>',
+    month: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    limit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/></svg>',
+    selinux: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    signal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-3M9 20v-7M14 20V8M19 20V4"/></svg>',
+    name: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M8 10h4M8 14h8"/></svg>',
+    lanip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+    clients: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 15.2c2.1.6 3 2.2 3 4.8"/></svg>'
+  };
+
+  var CARDS = [
+    ['link', '连通性'],
+    ['auth', '认证'],
+    ['name', '设备名称'],
+    ['device', '设备型号'],
+    ['lanip', '局域网 IP'],
+    ['clients', '接入设备'],
+    ['version', '版本'],
+    ['temp', '温度'],
+    ['cpu', 'CPU 占用'],
+    ['mem', '内存占用'],
+    ['storage', '内部存储'],
+    ['today', '当日流量'],
+    ['month', '当月流量'],
+    ['limit', '流量限额'],
+    ['selinux', 'SELinux'],
+    ['signal', '蜂窝信号']
+  ];
+
+  CARDS.forEach(function (item, index) {
+    var cardEl = document.createElement('div');
+    cardEl.className = 'card' + (item[0] === 'link' || item[0] === 'auth' ? ' wide' : '');
+    cardEl.id = 'card_' + item[0];
+    cardEl.style.setProperty('--i', index);
+    cardEl.innerHTML =
+      '<div class="head"><span class="ico">' + (ICONS[item[0]] || '') + '</span><span class="k">' + item[1] + '</span></div>' +
+      '<strong class="v" id="v_' + item[0] + '">—</strong>' +
+      '<span class="s" id="s_' + item[0] + '">&#160;</span>' +
+      '<div class="bar" id="bar_' + item[0] + '"><i></i></div>';
+    grid.appendChild(cardEl);
+  });
+
+  function card(key, value, sub, cls, barPercent) {
+    var box = $('card_' + key);
+    var v = $('v_' + key);
+    var s = $('s_' + key);
+    box.classList.remove('ok', 'warn', 'err');
+    if (cls) box.classList.add(cls);
+    v.textContent = value == null ? '—' : String(value);
+    v.className = 'v' + (String(value).length > 12 ? ' small' : '');
+    s.textContent = sub == null ? '\u00a0' : String(sub);
+    var bar = $('bar_' + key);
+    if (typeof barPercent === 'number' && isFinite(barPercent)) {
+      bar.style.display = 'block';
+      bar.firstElementChild.style.width = Math.max(0, Math.min(100, barPercent)) + '%';
+    } else {
+      bar.style.display = 'none';
+    }
+  }
+
+  function resetCards() {
+    CARDS.forEach(function (item) { card(item[0], '—', '\u00a0', '', null); });
+  }
+
+  function resetAuthCards() {
+    state.lastDaily = null;
+    state.lastAt = 0;
+    ['name', 'device', 'lanip', 'clients', 'version', 'temp', 'cpu', 'mem', 'storage', 'today', 'month', 'limit', 'signal'].forEach(function (key) {
+      card(key, '—', '\u00a0', '', null);
+    });
+  }
+
+  function setPill(text, cls) {
+    pillText.textContent = text;
+    pill.className = 'pill' + (cls ? ' ' + cls : '');
+  }
+
+  function fmtBytes(n) {
+    if (n == null || n === '' || isNaN(Number(n))) return '—';
+    var v = Number(n);
+    if (v < 1024) return v + ' B';
+    var units = ['KB', 'MB', 'GB', 'TB'];
+    var i = -1;
+    do { v /= 1024; i++; } while (v >= 1024 && i < units.length - 1);
+    return v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2) + ' ' + units[i];
+  }
+
+  function fmtBuild(code) {
+    var s = String(code || '');
+    if (/^\d{8}$/.test(s)) return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+    return s || '—';
+  }
+
+  function fmtRate(v) {
+    if (v == null || isNaN(v)) return '—';
+    if (v < 1024) return Math.round(v) + ' B/s';
+    if (v < 1048576) return (v / 1024).toFixed(1) + ' KB/s';
+    return (v / 1048576).toFixed(2) + ' MB/s';
+  }
+
+  // 不同固件温度单位不同：47 / 470 / 30147
+  function fmtTemp(v) {
+    if (v == null || v === '' || isNaN(Number(v))) return null;
+    var n = Number(v);
+    if (n >= 1000) n = n / 1000;
+    else if (n >= 200) n = n / 10;
+    return Math.round(n * 10) / 10;
+  }
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var CLIENT_ICONS = [
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M11 18h2"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.8"/><path d="M2 19h20"/></svg>'
+  ];
+  var CLIENT_NAMES = ['手机', '平板', '电脑'];
+
+  function layoutClients(n, clients) {
+    var list_ = clients || [];
+    var sig = String(n) + '|' + list_.map(function (c) { return (c.name || '') + (c.ip || ''); }).join('|');
+    if (state.clientSig === sig) return;
+    state.clientSig = sig;
+
+    var list = $('clientList');
+    var group = $('clientWires');
+    if (!list || !group) return;
+    list.textContent = '';
+    group.textContent = '';
+
+    var count = n == null ? 0 : Math.min(n, 5);
+    if (count === 0) {
+      var ghost = document.createElement('div');
+      ghost.className = 'client ghost';
+      ghost.style.top = '50%';
+      ghost.textContent = n === 0 ? '暂无接入设备' : '等待设备数据';
+      list.appendChild(ghost);
+      return;
+    }
+
+    for (var i = 0; i < count; i++) {
+      var y = 300 * (i + 1) / (count + 1);
+      var d = 'M 530 150 C 660 150 740 ' + y + ' 905 ' + y;
+
+      var base = document.createElementNS(SVG_NS, 'path');
+      base.setAttribute('class', 'wire');
+      base.setAttribute('pathLength', '100');
+      base.setAttribute('d', d);
+      group.appendChild(base);
+
+      var flow = document.createElementNS(SVG_NS, 'path');
+      flow.setAttribute('class', 'flow');
+      flow.setAttribute('pathLength', '100');
+      flow.setAttribute('d', d);
+      flow.style.animationDelay = (-(i * 0.27)).toFixed(2) + 's';
+      group.appendChild(flow);
+
+      var chip = document.createElement('div');
+      chip.className = 'client';
+      chip.style.top = (y / 3) + '%';
+      chip.dataset.index = String(i);
+
+      var ico = document.createElement('span');
+      ico.className = 'clientIcon';
+      ico.innerHTML = CLIENT_ICONS[i % CLIENT_ICONS.length];
+
+      var name = document.createElement('span');
+      name.className = 'clientName';
+      var label = list_[i] && list_[i].name ? list_[i].name : (i < CLIENT_NAMES.length ? CLIENT_NAMES[i] : '设备');
+      name.textContent = label.length > 11 ? label.slice(0, 11) + '…' : label;
+
+      chip.appendChild(ico);
+      chip.appendChild(name);
+      list.appendChild(chip);
+    }
+  }
+
+  function updateFlow(data) {
+    var now = Date.now();
+    var today = data.device && data.device.daily_data != null ? Number(data.device.daily_data) : null;
+    var derived = null;
+
+    if (today != null && state.lastDaily != null && now - state.lastAt > 600) {
+      derived = Math.max(0, (today - state.lastDaily) / ((now - state.lastAt) / 1000));
+    }
+    if (today != null && !isNaN(today)) {
+      state.lastDaily = today;
+      state.lastAt = now;
+    }
+
+    var rx = data.official && data.official.rx != null ? Number(data.official.rx) : null;
+    var tx = data.official && data.official.tx != null ? Number(data.official.tx) : null;
+    var down = rx != null ? rx : derived;
+    var total = rx != null || tx != null ? (rx || 0) + (tx || 0) : down;
+
+    var parts = [];
+    if (down != null) parts.push('↓ ' + fmtRate(down));
+    if (tx != null) parts.push('↑ ' + fmtRate(tx));
+
+    var rateText = $('rateText');
+    if (rateText) rateText.textContent = parts.length ? parts.join(' · ') : '↓ —';
+
+    var st = data.official ? data.official.staNum : null;
+    layoutClients(st, data.official && data.official.clients);
+    var scene = $('scene');
+    if (scene) {
+      var avg = total;
+      if (total != null) {
+        state.rateAvg = state.rateAvg == null ? total : state.rateAvg * 0.6 + total * 0.4;
+        avg = state.rateAvg;
+      }
+      var on = !!state.flowOn;
+      if (avg == null) on = false;
+      else if (on) on = avg >= 92160;
+      else on = avg > 133120;
+      state.flowOn = on;
+
+      var idle = st === 0 || avg == null || !on;
+      var dur = idle ? 14 : Math.max(2.6, 5.2 - Math.log10(avg + 1) * 0.36);
+      scene.style.setProperty('--flow-dur', dur.toFixed(2) + 's');
+      scene.classList.toggle('idle', idle);
+      scene.classList.toggle('warm', !idle && avg >= 5 * 1048576);
+      scene.classList.toggle('hot', avg >= 10 * 1048576);
+    }
+
+    var fc = $('flowClients');
+    if (fc) fc.textContent = st != null ? '在线 ' + st + ' 台' : '在线 — 台';
+  }
+
+  function showLogin(message) {
+    clearTimeout(state.timer);
+    state.authed = false;
+    document.body.classList.add('locked');
+    loginLayer.hidden = false;
+    setPill('待登录', '');
+    if (message) {
+      loginErr.textContent = message;
+      loginErr.hidden = false;
+    } else {
+      loginErr.hidden = true;
+    }
+    setTimeout(function () { loginPwd.focus(); }, 60);
+  }
+
+  function hideLogin() {
+    loginLayer.hidden = true;
+    document.body.classList.remove('locked');
+  }
+
+  function render(data) {
+    last = data;
+    state.data = data;
+    if (data.allowOverride && testBox) testBox.hidden = false;
+    $('modeText').textContent = data.usingOverride ? '连接方式：页面测试' : '连接方式：服务端转发';
+    card('link', data.ms + ' ms', '聚合读取 5 项', data.ms > 3000 ? 'warn' : 'ok', null);
+
+    var ver = data.version || {};
+    card('name', ver.nickname || '—', ver.nickname ? '设备别名' : '未设置别名', '', null);
+    card('device', ver.model || '—', '设备型号', '', null);
+    card('version', ver.app_ver || '—', '构建：' + fmtBuild(ver.app_ver_code), '', null);
+
+    if (data.selinux) {
+      card('selinux', data.selinux.selinux || '—', '设备内核状态', data.selinux.selinux === 'Enforcing' ? 'ok' : 'warn', null);
+    }
+
+    if (data.deviceStatus === 401) {
+      card('auth', '口令失效', '请核对 DEVICE_TOKEN_HASH', 'err', null);
+      setPill('认证异常', 'err');
+      resetAuthCards();
+      return;
+    }
+
+    if (!data.device) {
+      card('auth', '读取失败', data.deviceError || '设备未返回数据', 'err', null);
+      setPill('异常', 'err');
+      resetAuthCards();
+      return;
+    }
+
+    card('auth', data.needToken ? '已通过' : '未启用口令', data.needToken ? '服务端签名校验通过' : '设备未开启登录认证', 'ok', null);
+    setPill('正常', 'ok');
+
+    var d = data.device;
+    var lanIp = data.official && data.official.lanIp ? data.official.lanIp : null;
+    card('lanip', lanIp || '—', lanIp ? '局域网网关' : '官方后台未就绪', lanIp ? '' : 'warn', null);
+    var staNum = data.official && data.official.staNum != null ? data.official.staNum : null;
+    card('clients', staNum != null ? staNum + ' 台' : '—', staNum != null ? '当前接入设备' : '官方后台未就绪', staNum != null ? '' : 'warn', null);
+    var temp = fmtTemp(d.cpu_temp);
+    card('temp', temp == null ? '—' : temp + ' °C', '最高传感器温度', temp >= 70 ? 'err' : temp >= 60 ? 'warn' : 'ok', null);
+    card('cpu', d.cpu_usage == null ? '—' : Number(d.cpu_usage).toFixed(1) + '%', '整机 CPU 占用', d.cpu_usage >= 85 ? 'warn' : '', Number(d.cpu_usage));
+    card('mem', d.mem_usage == null ? '—' : Number(d.mem_usage).toFixed(1) + '%', '内存占用', d.mem_usage >= 90 ? 'warn' : '', Number(d.mem_usage));
+
+    var used = Number(d.internal_used_storage || 0);
+    var total = Number(d.internal_total_storage || 0);
+    var avail = Number(d.internal_available_storage || 0);
+    var pct = total > 0 ? (used / total) * 100 : null;
+    card('storage', fmtBytes(used), total > 0 ? '总 ' + fmtBytes(total) + ' / 可用 ' + fmtBytes(avail) : '未读取到容量', pct >= 90 ? 'warn' : '', pct);
+
+    card('today', fmtBytes(d.daily_data), '当日累计', '', null);
+    card('month', fmtBytes(d.monthly_data), '当月累计', '', null);
+    card('limit', d.is_reached_data_flow_limit ? '已达阈值' : '正常', d.is_reached_data_flow_limit ? '已触发流量限制' : '未触发流量限制', d.is_reached_data_flow_limit ? 'warn' : 'ok', null);
+
+    var result = data.at && typeof data.at.result === 'string' ? data.at.result : '';
+    var m = result.match(/([0-9]{1,2}),([0-9]{1,2})/);
+    var csq = m ? Number(m[1]) : null;
+    var cell = (data.official && data.official.cell) || {};
+    if (csq != null && csq !== 99) {
+      card('signal', (-113 + 2 * csq) + ' dBm', 'CSQ ' + csq + ' / 卡槽 0', csq <= 5 ? 'err' : csq <= 12 ? 'warn' : 'ok', null);
+    } else if (cell.rsrp != null) {
+      card('signal', cell.rsrp + ' dBm', 'RSRP · ' + (cell.type || '蜂窝'), cell.rsrp >= -80 ? 'ok' : cell.rsrp >= -100 ? 'warn' : 'err', null);
+    } else {
+      card('signal', '—', csq === 99 ? '设备未上报信号值' : 'AT+CSQ 无有效返回', '', null);
+    }
+
+    raw.textContent = JSON.stringify(data, null, 2);
+    updateFlow(data);
+  }
+
+  async function runCheck() {
+    if (state.busy || !state.authed) return;
+    if (DEMO) {
+      render(DEMO_DATA);
+      return;
+    }
+    state.busy = true;
+    setPill('同步中', 'checking');
+
+    var ctrl = new AbortController();
+    var timeoutId = setTimeout(function () { ctrl.abort(); }, 8000);
+
+    try {
+      var res = await fetch(statusUrl(), { cache: 'no-store', signal: ctrl.signal });
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+
+      if (res.status === 401) {
+        setPill('未授权', 'err');
+        card('link', '401', '设备拒绝了签名请求', 'err', null);
+        return;
+      }
+
+      $('timeText').textContent = '同步于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+
+      if (!res.ok || !data) {
+        setPill('异常', 'err');
+        card('link', 'HTTP ' + res.status, (data && data.error) || '状态接口返回异常', 'err', null);
+        return;
+      }
+
+      render(data);
+    } catch (err) {
+      setPill('连接失败', 'err');
+      card('link', '不可达', err && err.name === 'AbortError' ? '超时' : '网络错误', 'err', null);
+    } finally {
+      clearTimeout(timeoutId);
+      state.busy = false;
+      schedule();
+    }
+  }
+
+  function schedule() {
+    clearTimeout(state.timer);
+    if (!state.authed) return;
+    state.timer = setTimeout(function () {
+      if (document.hidden) { schedule(); return; }
+      runCheck();
+    }, 3000);
+  }
+
+  async function doLogin() {
+    var pwd = loginPwd.value;
+    if (!pwd) {
+      loginErr.textContent = '请输入口令';
+      loginErr.hidden = false;
+      return;
+    }
+    loginBtn.disabled = true;
+    loginBtn.textContent = '验证中';
+    try {
+      var res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: pwd })
+      });
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+
+      if (res.ok) {
+        loginPwd.value = '';
+        state.authed = true;
+        hideLogin();
+        resetCards();
+        runCheck();
+      } else {
+        loginErr.textContent = (data && data.error) || '登录失败';
+        loginErr.hidden = false;
+        loginPwd.select();
+      }
+    } catch (err) {
+      loginErr.textContent = '无法连接服务，请稍后再试。';
+      loginErr.hidden = false;
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = '进入';
+    }
+  }
+
+  async function doLogout() {
+    try { await fetch('/api/logout', { method: 'POST' }); } catch (e) { /* 忽略 */ }
+    loginPwd.value = '';
+    resetCards();
+    raw.textContent = '尚未检查';
+    $('timeText').textContent = '\u00a0';
+    showLogin('');
+  }
+
+  var tip = $('tip');
+  var tipAnchor = null;
+
+  function tipShow(anchor, title, rows, note) {
+    if (!tip) return;
+    tip.textContent = '';
+    var head = document.createElement('p');
+    head.className = 'tipTitle';
+    head.textContent = title;
+    tip.appendChild(head);
+    rows.forEach(function (r) {
+      if (r[1] == null || r[1] === '') return;
+      var row = document.createElement('div');
+      row.className = 'tipRow';
+      var k = document.createElement('span');
+      k.textContent = r[0];
+      var v = document.createElement('b');
+      v.textContent = String(r[1]);
+      row.appendChild(k);
+      row.appendChild(v);
+      tip.appendChild(row);
+    });
+    if (note) {
+      var p = document.createElement('p');
+      p.className = 'tipNote';
+      p.textContent = note;
+      tip.appendChild(p);
+    }
+    tip.hidden = false;
+    tipAnchor = anchor;
+    tipPlace();
+  }
+
+  function tipPlace() {
+    if (!tip || tip.hidden || !tipAnchor) return;
+    var r = tipAnchor.getBoundingClientRect();
+    var w = tip.offsetWidth;
+    var h = tip.offsetHeight;
+    var x = r.left + r.width / 2 - w / 2;
+    var y = r.top - h - 10;
+    if (y < 8) y = r.bottom + 10;
+    tip.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
+    tip.style.top = y + 'px';
+  }
+
+  function tipHide() {
+    if (tip) tip.hidden = true;
+    tipAnchor = null;
+  }
+
+  function towerRows() {
+    var d = state.data || {};
+    var c = (d.official && d.official.cell) || {};
+    var o = d.official || {};
+    return [
+      ['运营商', c.provider || '—'],
+      ['网络', c.type || '—'],
+      ['RSRP', c.rsrp != null ? c.rsrp + ' dBm' : '—'],
+      ['RSRQ', c.rsrq != null ? c.rsrq + ' dB' : ''],
+      ['SINR', c.sinr != null ? c.sinr + ' dB' : ''],
+      ['PCI', c.pci != null ? c.pci : ''],
+      ['小区 ID', c.cellId || ''],
+      ['频段', c.band || ''],
+      ['下行', o.rx != null ? fmtRate(o.rx) : '—'],
+      ['上行', o.tx != null ? fmtRate(o.tx) : '—']
+    ];
+  }
+
+  function deviceRows() {
+    var d = state.data || {};
+    var dev = d.device || {};
+    var o = d.official || {};
+    var ver = d.version || {};
+    var temp = fmtTemp(dev.cpu_temp);
+    return [
+      ['型号', ver.model || '—'],
+      ['温度', temp != null ? temp + ' °C' : '—'],
+      ['CPU', dev.cpu_usage != null ? dev.cpu_usage + '%' : '—'],
+      ['内存', dev.mem_usage != null ? dev.mem_usage + '%' : '—'],
+      ['存储', dev.internal_total_storage
+        ? fmtBytes(dev.internal_used_storage) + ' / ' + fmtBytes(dev.internal_total_storage)
+        : '—'],
+      ['今日', dev.daily_data != null ? fmtBytes(dev.daily_data) : '—'],
+      ['本月', dev.monthly_data != null ? fmtBytes(dev.monthly_data) : '—'],
+      ['下行', o.rx != null ? fmtRate(o.rx) : '—'],
+      ['上行', o.tx != null ? fmtRate(o.tx) : '—']
+    ];
+  }
+
+  function clientInfo(i) {
+    var d = state.data || {};
+    var c = ((d.official && d.official.clients) || [])[i];
+    if (!c) {
+      return { title: CLIENT_NAMES[i] || '接入设备', rows: [['状态', '在线']], note: '' };
+    }
+    return {
+      title: c.name || ('接入设备 ' + (i + 1)),
+      rows: [
+        ['IP', c.ip || '—'],
+        ['MAC', c.mac || '—'],
+        ['连接', c.wired ? '有线' : '无线']
+      ],
+      note: '该固件不提供按设备的速率与流量明细'
+    };
+  }
+
+  function bindNode(node, title, rowsFn) {
+    if (!node) return;
+    node.addEventListener('mouseenter', function () { tipShow(node, title, rowsFn()); });
+    node.addEventListener('mouseleave', tipHide);
+    node.addEventListener('click', function (e) {
+      e.stopPropagation();
+      tipShow(node, title, rowsFn());
+    });
+  }
+
+  function showClientTip(chip) {
+    var info = clientInfo(Number(chip.dataset.index || 0));
+    tipShow(chip, info.title, info.rows, info.note);
+  }
+
+  bindNode($('towerNode'), '5G 基站', towerRows);
+  bindNode($('deviceNode'), '中兴 V50', deviceRows);
+
+  var clientListNode = $('clientList');
+  if (clientListNode) {
+    clientListNode.addEventListener('mouseover', function (e) {
+      var chip = e.target.closest ? e.target.closest('.client') : null;
+      if (chip && !chip.classList.contains('ghost')) showClientTip(chip);
+    });
+    clientListNode.addEventListener('mouseout', function (e) {
+      var chip = e.target.closest ? e.target.closest('.client') : null;
+      if (chip && !chip.contains(e.relatedTarget)) tipHide();
+    });
+    clientListNode.addEventListener('click', function (e) {
+      var chip = e.target.closest ? e.target.closest('.client') : null;
+      if (chip && !chip.classList.contains('ghost')) {
+        e.stopPropagation();
+        showClientTip(chip);
+      }
+    });
+  }
+
+  window.addEventListener('scroll', tipHide, { passive: true });
+  window.addEventListener('resize', tipHide);
+  document.addEventListener('click', function (e) {
+    if (tipAnchor && !e.target.closest('#towerNode, #deviceNode, #clientList')) tipHide();
+  });
+
+  tHost.value = localStorage.getItem('ufi_test_host') || '';
+  tPort.value = localStorage.getItem('ufi_test_port') || '';
+  if (['127.0.0.1', 'localhost', '::1'].indexOf(location.hostname) >= 0) testBox.hidden = false;
+
+  $('tApply').addEventListener('click', function () {
+    var h = tHost.value.trim();
+    if (!h) { tHost.focus(); return; }
+    localStorage.setItem('ufi_test_host', h);
+    localStorage.setItem('ufi_test_port', tPort.value.trim());
+    state.override = {
+      host: h,
+      port: tPort.value.trim(),
+      pwd: tPwd.value || (state.override && state.override.pwd) || ''
+    };
+    runCheck();
+  });
+
+  loginBtn.addEventListener('click', doLogin);
+  loginPwd.addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  logoutBtn.addEventListener('click', doLogout);
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && state.authed) {
+      clearTimeout(state.timer);
+      runCheck();
+    }
+  });
+
+  var spotRaf = 0, spotX = 0, spotY = 0;
+  window.addEventListener('pointermove', function (e) {
+    spotX = e.clientX;
+    spotY = e.clientY;
+    if (!spotRaf) {
+      spotRaf = requestAnimationFrame(function () {
+        spotRaf = 0;
+        document.documentElement.style.setProperty('--mx', spotX + 'px');
+        document.documentElement.style.setProperty('--my', spotY + 'px');
+      });
+    }
+  }, { passive: true });
+
+  function statusUrl() {
+    var o = state.override;
+    if (!o || !o.host) return '/api/status';
+    var q = '?host=' + encodeURIComponent(o.host);
+    if (o.port) q += '&port=' + encodeURIComponent(o.port);
+    if (o.pwd) q += '&pwd=' + encodeURIComponent(o.pwd);
+    return '/api/status' + q;
+  }
+
+  async function boot() {
+    resetCards();
+
+    if (DEMO) {
+      state.authed = true;
+      document.body.classList.remove('locked');
+      loginLayer.hidden = true;
+      logoutBtn.hidden = true;
+      testBox.hidden = true;
+      $('modeText').textContent = '连接方式：本地预览';
+      runCheck();
+      return;
+    }
+
+    try {
+      var sres = await fetch('/api/session', { cache: 'no-store' });
+      if (sres.ok) {
+        state.authed = true;
+        hideLogin();
+        logoutBtn.hidden = false;
+        runCheck();
+      } else {
+        logoutBtn.hidden = true;
+        showLogin('');
+      }
+    } catch (e) {
+      logoutBtn.hidden = true;
+      showLogin('无法连接服务端');
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
