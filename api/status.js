@@ -1,4 +1,5 @@
 const { deviceBase, deviceBaseFrom, tokenHash, authHeaders, sha256Hex, fetchJson, hasSession } = require('./_lib');
+const { normalizeCell } = require('./_cell');
 
 const TIMEOUT = 6000;
 const GO = '/api/goform/goform_get_cmd_process';
@@ -83,8 +84,9 @@ async function fetchOfficial(base, token) {
 
     const CMD = [
       'lan_ipaddr', 'wifi_access_sta_num', 'realtime_rx_thrpt', 'realtime_tx_thrpt',
-      'network_provider', 'network_type', 'Z5g_rsrp', 'nr_rsrq', 'Nr_snr', 'Nr_pci', 'Nr_cell_id',
-      'lte_rsrp', 'lte_rsrq', 'Lte_snr', 'Lte_pci', 'Lte_cell_id', 'band',
+      // Query the group, not its derived response fields: the latter return blanks
+      // and can overwrite valid values in the same firmware response.
+      'network_information', 'network_provider', 'network_type', 'Z5g_rsrp', 'lte_rsrp',
       'station_list', 'lan_station_list', 'monthly_rx_bytes', 'monthly_tx_bytes'
     ].join(',');
 
@@ -121,9 +123,6 @@ async function fetchOfficial(base, token) {
         };
       });
     };
-    const nrRsrp = num(d.Z5g_rsrp);
-    const is5g = nrRsrp != null && nrRsrp < 0 && nrRsrp > -200;
-
     return {
       lanIp: d.lan_ipaddr || null,
       staNum: num(d.wifi_access_sta_num),
@@ -131,18 +130,7 @@ async function fetchOfficial(base, token) {
       tx: num(d.realtime_tx_thrpt),
       monthlyBytes: num(d.monthly_rx_bytes) != null && num(d.monthly_tx_bytes) != null
         ? num(d.monthly_rx_bytes) + num(d.monthly_tx_bytes) : null,
-      cell: {
-        provider: d.network_provider || '',
-        type: d.network_type === '20' || d.network_type === '5G' ? '5G'
-          : d.network_type === '13' || d.network_type === '4G' ? '4G'
-          : (d.network_type || ''),
-        rsrp: num(is5g ? d.Z5g_rsrp : d.lte_rsrp),
-        rsrq: num(is5g ? d.nr_rsrq : d.lte_rsrq),
-        sinr: num(is5g ? d.Nr_snr : d.Lte_snr),
-        pci: is5g ? d.Nr_pci : d.Lte_pci,
-        cellId: is5g ? d.Nr_cell_id : d.Lte_cell_id,
-        band: d.band || ''
-      },
+      cell: normalizeCell(d),
       clients: mapClients(parseList(d.station_list), false)
         .concat(mapClients(parseList(d.lan_station_list), true))
     };

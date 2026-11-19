@@ -20,9 +20,20 @@ global.fetch = async input => {
   if (url.pathname.includes('goform_get_cmd_process')) {
     if (mode === 'failure') return json({}, 500);
     if (mode === 'slow') await delay(4700);
-    return json({ lan_ipaddr: url.hostname, wifi_access_sta_num: '8', realtime_rx_thrpt: '1024', realtime_tx_thrpt: '256',
+    const data = { lan_ipaddr: url.hostname, wifi_access_sta_num: '8', realtime_rx_thrpt: '1024', realtime_tx_thrpt: '256',
       monthly_rx_bytes: '1000', monthly_tx_bytes: '200', network_type: '13', Z5g_rsrp: '0', lte_rsrp: '-92',
-      station_list: Array.from({length: 8}, (_, i) => ({ hostname: 'device-' + i, ip_addr: '192.168.0.' + (i + 2), mac_addr: String(i) })) });
+      station_list: Array.from({length: 8}, (_, i) => ({ hostname: 'device-' + i, ip_addr: '192.168.0.' + (i + 2), mac_addr: String(i) })) };
+    if (url.hostname === 'nr.test') {
+      const commands = url.searchParams.get('cmd').split(',');
+      if (commands.includes('network_information')) Object.assign(data, {
+        network_type: '5G', Nr_bands: '78', Nr_fcn: 627264, Nr_pci: 3,
+        Nr_cell_id: 123456789, Nr_snr: 21, nr_rsrp: -78, nr_rsrq: -5 });
+      // This is how the V50 firmware handles unsupported individual commands.
+      for (const field of ['Nr_bands','Nr_fcn','Nr_pci','Nr_cell_id','Nr_snr','nr_rsrq']) {
+        if (commands.includes(field)) data[field] = '';
+      }
+    }
+    return json(data);
   }
   return json({}, 404);
 };
@@ -69,6 +80,15 @@ test('quota configuration is cached while device telemetry stays live', async ()
   await status('first.test');
   assert.equal(calls.filter(s => s.includes('/api/get_data_limit')).length, beforeLimits);
   assert.equal(calls.filter(s => s.includes('/api/baseDeviceInfo')).length, beforeInfo + 1);
+});
+
+test('queries the signal group without overwriting it with unsupported individual fields', async () => {
+  const res = await status('nr.test');
+  assert.equal(res.data.official.cell.band, 'n78');
+  assert.equal(res.data.official.cell.sinr, 21);
+  assert.equal(res.data.official.cell.rsrq, -5);
+  assert.equal(res.data.official.cell.pci, 3);
+  assert.equal(res.data.official.cell.arfcn, 627264);
 });
 
 test('fallback is marked stale and never crosses device boundaries', async () => {
