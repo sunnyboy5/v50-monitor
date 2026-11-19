@@ -1,4 +1,4 @@
-const { accessHash, verifyPassword, createSession, sessionCookie, isHttps } = require('./_lib');
+const { accessHash, verifyPassword, createSession, sessionCookie, isHttps, TTL_SECONDS } = require('./_lib');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -22,6 +22,6 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  res.setHeader('set-cookie', sessionCookie(createSession(), 604800, isHttps(req)));
+  res.setHeader('set-cookie', sessionCookie(createSession(), TTL_SECONDS, isHttps(req)));
   res.status(200).json({ ok: true });
 };

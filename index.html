@@ -4,1062 +4,325 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#05070c">
-<title>中兴 V50 随身 WiFi · 运行监控</title>
+<meta name="theme-color" content="#f5f6f8">
+<title>V50 · 网络运行概览</title>
+<script>
+(function(){let p='system';try{p=localStorage.getItem('v50-theme')||p}catch{}const dark=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.dataset.preference=p})();
+</script>
 <style>
-  :root {
-    color-scheme: light;
-    --text: #0f172a;
-    --muted: #6b7280;
-    --faint: #9ca3af;
-    --line: #e7eaef;
-    --accent: #16a34a;
-    --warn: #d97706;
-    --err: #dc2626;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    min-height: 100vh;
-    background: #f7f8fa;
-    color: var(--text);
-    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-  body.locked { overflow: hidden; }
+:root{color-scheme:light;--bg:#f5f6f8;--surface:#fff;--inset:#f7f8fb;--hero:#f3f5f9;--text:#17202f;--muted:#657084;--faint:#8791a2;--line:#e6e9ef;--hover:#edf1f8;--blue:#3869e8;--blue-soft:#edf2ff;--green:#168568;--green-soft:#eaf7f1;--orange:#bb7627;--orange-soft:#fff4e4;--red:#cf4b4b;--shadow:0 2px 3px #1b2d4d03,0 12px 32px #1b2d4d03;--wire:#ccd5e4;--grid:#b5c1d32a;--product-shadow:#192e5533;--chart-fill:#3869e815}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1017;--surface:#141a24;--inset:#181f2b;--hero:#121a27;--text:#e8edf6;--muted:#9ba8bd;--faint:#76859a;--line:#273142;--hover:#212c3e;--blue:#7b9fff;--blue-soft:#202e4b;--green:#63cda6;--green-soft:#192e2a;--orange:#e6b56c;--orange-soft:#332b20;--red:#f18a8a;--shadow:0 8px 32px #00000018;--wire:#35445d;--grid:#8aa7cc17;--product-shadow:#00000070;--chart-fill:#7b9fff16}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button,a,input{ -webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:none}button{color:inherit}button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:4px}button svg{width:18px;height:18px}svg.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.refreshButton:active,.primaryButton:active{transform:translateY(1px)}[hidden]{display:none!important}.num{font-variant-numeric:tabular-nums}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.shell{width:min(1220px,calc(100% - 64px));margin:auto}.navbar{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:24px}.brand{display:flex;align-items:center;gap:12px}.brandIcon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--text);color:var(--surface)}.brandIcon svg{width:23px;height:23px}.brandName{font-size:16px;font-weight:750;letter-spacing:-.5px}.brandName span{font-weight:450;color:var(--faint);margin-left:8px;font-size:13px;letter-spacing:.6px}.navigation{display:flex;gap:30px;align-self:stretch;align-items:center;font-size:14px;color:var(--muted)}.navigation a{height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}.navigation a:first-child{color:var(--text);border-color:var(--text)}.navigation a:hover{color:var(--blue)}.themeControls{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.themeControls button{border:0;background:transparent;color:var(--faint);padding:6px 9px;border-radius:7px;display:flex;gap:6px;align-items:center;font-size:12px;line-height:1.3}.themeControls button[aria-pressed=true]{background:var(--hover);color:var(--text)}.themeControls svg{width:15px;height:15px}.intro{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:36px 0 25px}.eyebrow{font-size:12px;letter-spacing:1.6px;font-weight:650;color:var(--faint);margin:0 0 7px}.intro h1{font-size:30px;line-height:1.35;font-weight:650;letter-spacing:-.9px;margin:0}.intro h1 span{font-weight:400;color:var(--faint);margin:0 8px}.subtitle{margin:8px 0 0;color:var(--muted);font-size:14px}.introActions{display:flex;align-items:center;gap:12px}.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;color:var(--muted)}.status i{width:7px;height:7px;border-radius:50%;background:var(--faint)}.status[data-state=ok]{color:var(--green)}.status[data-state=ok] i{background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}.status[data-state=warn]{color:var(--orange)}.status[data-state=warn] i{background:var(--orange)}.status[data-state=error]{color:var(--red)}.status[data-state=error] i{background:var(--red)}.refreshButton{background:var(--surface);border:1px solid var(--line);border-radius:10px;height:37px;width:37px;display:grid;place-items:center;color:var(--muted)}.refreshButton:hover{color:var(--text);border-color:var(--faint)}.refreshButton.loading svg{animation:spin 1.5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.notice{background:var(--orange-soft);color:var(--orange);border:1px solid color-mix(in srgb,var(--orange) 25%,transparent);font-size:14px;border-radius:12px;padding:12px 16px;margin-bottom:18px}.notice.demo{background:var(--blue-soft);color:var(--blue);border-color:transparent}.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}.panelHead{display:flex;justify-content:space-between;align-items:center;gap:16px}.panelTitle{margin:0;font-size:16px;font-weight:650;letter-spacing:-.3px}.panelSub{font-size:12px;color:var(--faint);margin:4px 0 0}.caption{font-size:12px;letter-spacing:1.2px;color:var(--faint)}.topology{position:relative;overflow:hidden}.topologyHead{padding:23px 26px 0;position:relative;z-index:2}.liveBadge{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--muted)}.liveBadge svg{width:16px;height:16px;color:var(--green)}.scene{height:310px;position:relative;margin:8px 26px 0;--flow-dur:4s}.scene::before{content:"";position:absolute;inset:0 -26px;background-image:radial-gradient(var(--grid) .8px,transparent .8px);background-size:18px 18px;mask-image:linear-gradient(transparent,#000 25%,#000 70%,transparent)}.sceneGlow{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);height:280px;width:450px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--blue) 5%,transparent),transparent 67%);pointer-events:none}.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.wire{stroke:var(--wire);stroke-width:1.4;fill:none;vector-effect:non-scaling-stroke}.flow{fill:none;stroke:var(--blue);stroke-width:2.3;stroke-linecap:round;stroke-dasharray:4 46;animation:dash var(--flow-dur) linear infinite;transition:opacity .3s}.scene.idle .flow{opacity:.15;animation-play-state:paused}.scene.warm .trunk{stroke:var(--orange)}.scene.hot .trunk{stroke:var(--red)}@keyframes dash{to{stroke-dashoffset:-100}}.node{position:absolute;text-align:center;padding:0;background:none;border:0}.towerNode{width:100px;left:4%;top:50%;transform:translateY(-50%);color:var(--muted)}.towerArtwork{display:block;height:78px;width:78px;margin:auto;filter:drop-shadow(0 4px 5px var(--product-shadow))}.nodeTitle{display:block;font-size:13px;font-weight:600;color:var(--text);margin-top:8px}.nodeSub{display:block;font-size:12px;color:var(--faint);margin-top:2px}.networkTag{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:750;letter-spacing:1px;background:var(--blue-soft);color:var(--blue);padding:1px 8px;border:1px solid color-mix(in srgb,var(--blue) 16%,transparent);border-radius:6px;position:absolute;top:-20px;left:50%;transform:translateX(-50%)}.deviceNode{left:50%;top:45%;width:250px;transform:translate(-50%,-50%)}.deviceNode::after{content:"";position:absolute;width:76%;height:19px;left:12%;bottom:44px;border-radius:50%;background:var(--product-shadow);filter:blur(14px);z-index:0}.deviceNode img{position:relative;z-index:1;width:100%;height:auto;display:block;filter:drop-shadow(0 18px 18px var(--product-shadow));transform:perspective(1000px) rotateY(-8deg) rotateX(4deg) rotateZ(-2deg);transition:transform .5s ease}.deviceNode:hover img,.deviceNode:focus-visible img{transform:perspective(1000px) rotateY(0) rotateX(0) rotateZ(0) translateY(-3px)}.deviceNode .nodeTitle{margin-top:15px;letter-spacing:.2px}.clientsNode{position:absolute;top:0;bottom:0;right:3.5%;width:158px}.clientChip{position:absolute;right:0;transform:translateY(-50%);display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);box-shadow:0 3px 7px #101e3604;max-width:158px;font-size:12px;color:var(--muted)}.clientChip svg{width:17px;height:17px;flex-shrink:0;color:var(--muted)}.clientChip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clientChip::after{content:"";display:block;flex-shrink:0;width:4px;height:4px;border-radius:50%;background:var(--green);margin-left:4px}.clientChip.waiting::after{background:var(--faint)}.connectionLabel{position:absolute;left:25%;top:44%;font-size:11px;letter-spacing:1.4px;color:var(--faint)}.topologyFoot{background:var(--inset);border-top:1px solid var(--line);padding:17px 26px;display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:24px}.miniMetric{min-width:0}.miniMetric+.miniMetric{border-left:1px solid var(--line);padding-left:24px}.miniLabel{display:block;font-size:12px;color:var(--faint);margin-bottom:2px}.miniValue{font-size:14px;font-weight:550;display:flex;align-items:center;gap:8px;white-space:nowrap}.signalBars{display:inline-flex;align-items:flex-end;gap:2px;height:13px;color:var(--green)}.signalBars i{width:3px;background:var(--line);border-radius:1px}.signalBars i.active{background:currentColor}.signalBars i:nth-child(1){height:4px}.signalBars i:nth-child(2){height:7px}.signalBars i:nth-child(3){height:10px}.signalBars i:nth-child(4){height:13px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}.metric{padding:20px 23px;position:relative;overflow:hidden}.metricTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.metricLabel{font-size:13px;color:var(--muted)}.metricIcon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:var(--inset);color:var(--faint)}.metricIcon.blue{color:var(--blue);background:var(--blue-soft)}.metricIcon.green{color:var(--green);background:var(--green-soft)}.metricNumber{display:flex;align-items:baseline;gap:7px;margin:9px 0 4px;font-size:32px;letter-spacing:-1.2px;font-weight:600;line-height:1.3;min-height:42px}.metricNumber small{font-size:13px;letter-spacing:0;font-weight:450;color:var(--muted)}.metricNote{font-size:12px;color:var(--faint)}.contentGrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:18px}.chartPanel,.hardware,.clientsPanel,.quota{padding:23px 25px}.chartLegend{display:flex;gap:15px;font-size:12px;color:var(--muted)}.chartLegend span{display:flex;align-items:center;gap:6px}.chartLegend i{display:block;width:14px;height:3px;border-radius:3px;background:var(--blue)}.chartLegend span+span i{background:var(--green)}.chartStats{margin:19px 0 4px;display:flex;gap:25px;color:var(--muted);font-size:12px}.chartStats b{font-weight:550;color:var(--text);margin-left:7px}.chartWrap{height:173px;position:relative;margin-top:12px;padding-right:0}.chartSvg{display:block;width:100%;height:100%;overflow:visible}.chartGrid{stroke:var(--line);stroke-dasharray:3 5;stroke-width:1}.chartAxis{fill:var(--faint);font-size:11px;font-family:inherit}.chartDown{stroke:var(--blue);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}.chartUp{stroke:var(--green);stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}.chartArea{fill:var(--chart-fill)}.chartEmpty{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);font-size:13px;pointer-events:none}.chartTimes{display:flex;justify-content:space-between;color:var(--faint);font-size:11px;margin-top:6px}.hardwareHead{margin-bottom:24px}.hardwareRow{margin-bottom:21px}.hardwareLabel{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:9px}.hardwareLabel strong{font-size:14px;font-weight:550;color:var(--text)}.bar{height:5px;border-radius:5px;overflow:hidden;background:var(--hover)}.bar i{display:block;height:100%;background:var(--blue);border-radius:inherit;width:0;transition:width .5s}.bar.green i{background:var(--green)}.bar.warn i{background:var(--orange)}.bar.error i{background:var(--red)}.hardwareFoot{display:flex;justify-content:space-between;gap:10px;padding-top:17px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}.hardwareFoot b{color:var(--text);font-weight:550;font-size:14px;margin-left:7px}.lowerGrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:18px;margin-top:18px}.countBadge{background:var(--inset);border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:12px;color:var(--muted)}.clientTable{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px;text-align:left}.clientTable th{font-weight:450;color:var(--faint);font-size:12px;padding:0 0 9px;border-bottom:1px solid var(--line)}.clientTable th:last-child,.clientTable td:last-child{text-align:right}.clientTable td{padding:13px 0;border-bottom:1px solid var(--line)}.clientTable tr:last-child td{border-bottom:0;padding-bottom:2px}.clientIdentity{display:flex;align-items:center;gap:10px;min-width:0}.clientGlyph{width:30px;height:30px;display:grid;place-items:center;background:var(--inset);border:1px solid var(--line);border-radius:8px;color:var(--muted);flex-shrink:0}.clientGlyph svg{width:16px;height:16px}.clientTitle{font-weight:550;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clientMac{font-size:11px;color:var(--faint);margin-top:1px}.mobileAddress{display:none}.clientIP{font-size:12px;color:var(--muted)}.connectionType{font-size:11px;color:var(--muted);padding:2px 7px;border-radius:5px;background:var(--inset);white-space:nowrap}.emptyRow{font-size:13px;color:var(--faint);text-align:center!important;padding:32px 0!important}.quotaValue{margin:24px 0 7px;font-size:30px;font-weight:600;letter-spacing:-.8px}.quotaValue small{font-size:13px;color:var(--muted);font-weight:450;margin-left:5px;letter-spacing:0}.quotaLabel{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:12px}.quota .bar{height:7px}.quotaDetails{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:12px;color:var(--faint)}.quotaDetails b{font-weight:500;color:var(--text)}.quotaNote{font-size:12px;color:var(--faint);margin:21px 0 0;padding-top:15px;border-top:1px solid var(--line);line-height:1.7}.footer{padding:24px 1px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:var(--faint)}.footerLeft{display:flex;align-items:center;gap:8px}.footerLeft svg{width:14px;height:14px}.footerRight{display:flex;align-items:center;gap:16px}.textButton{border:0;background:none;color:var(--muted);font-size:12px;padding:0}.textButton:hover{color:var(--blue)}.tip{position:fixed;z-index:10;width:240px;padding:15px 17px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 45px #0002;pointer-events:none;font-size:12px}.tip h3{font-size:14px;margin:0 0 9px}.tipRow{display:flex;justify-content:space-between;gap:15px;padding:3px 0;color:var(--muted)}.tipRow b{font-weight:500;color:var(--text);overflow-wrap:anywhere;text-align:right}.offline .scene .flow{opacity:0}.offline .metrics,.offline .topologyFoot{opacity:.65}.loginDialog{width:min(420px,calc(100% - 36px));padding:32px;border:1px solid var(--line);border-radius:22px;color:var(--text);background:var(--surface);box-shadow:0 30px 100px #0003}.loginDialog::backdrop{background:#0b152540;backdrop-filter:blur(9px)}.loginDialog h2{font-size:25px;font-weight:600;letter-spacing:-.5px;margin:22px 0 7px}.loginDialog p{font-size:14px;color:var(--muted);margin:0 0 22px}.loginDialog label{display:block;font-size:13px;color:var(--muted);margin:0 0 8px}.loginDialog input{width:100%;background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:10px;height:46px;padding:0 14px;outline-offset:2px}.primaryButton{border:0;border-radius:10px;background:var(--text);color:var(--surface);width:100%;height:46px;font-size:14px;font-weight:550;margin-top:13px}.loginError{font-size:13px!important;color:var(--red)!important;margin:10px 0 0!important}.loginTheme{display:flex;justify-content:center;margin-top:24px}.loginDialog .brandName span{display:none}.sampleNote{font-size:12px;color:var(--faint);text-align:center;margin:15px 0 0}.demoLink{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+@media(min-width:1600px){.shell{width:min(1320px,calc(100% - 100px))}.scene{height:340px}.deviceNode{width:270px}}
+@media(max-width:1000px){.shell{width:calc(100% - 40px)}.navigation{gap:20px}.brandName span{display:none}.themeControls button span{display:none}.contentGrid,.lowerGrid{grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr)}.metric{padding:18px}.metricNumber{font-size:28px}.clientsNode{right:1%;width:135px}.clientChip{max-width:135px}.deviceNode{width:220px}.connectionLabel{display:none}.chartPanel,.hardware,.clientsPanel,.quota{padding:21px}.topologyFoot{gap:15px}.miniMetric+.miniMetric{padding-left:15px}.clientTitle{max-width:150px}}
+@media(max-width:760px){.shell{width:calc(100% - 32px)}.navbar{height:72px;gap:12px}.navigation{display:none}.brandName{font-size:15px}.intro{padding:27px 0 22px;align-items:flex-start;gap:8px}.intro h1{font-size:25px}.intro h1 span{margin:0 4px}.eyebrow{font-size:10px;letter-spacing:1.2px}.subtitle{font-size:12px;margin-top:6px}.introActions{gap:10px;padding-top:4px}.status{font-size:12px}.status i{width:6px;height:6px}.refreshButton{width:32px;height:32px}.topologyHead{padding:20px 19px 0}.panelTitle{font-size:15px}.panelSub{font-size:11px}.liveBadge{font-size:10px}.scene{height:275px;margin:5px 15px 0}.deviceNode{width:190px;left:49%;top:45%}.towerNode{width:64px;left:1%;top:49%}.towerArtwork{width:54px;height:65px}.towerNode .nodeTitle{font-size:11px}.towerNode .nodeSub{font-size:10px}.clientsNode{right:0;width:110px}.clientChip{max-width:110px;font-size:10px;padding:7px 8px;gap:6px;border-radius:8px}.clientChip svg{width:14px;height:14px}.clientChip::after{width:3px;height:3px;margin-left:0}.nodeSub{font-size:10px}.nodeTitle{font-size:12px}.topologyFoot{grid-template-columns:1fr 1fr;padding:14px 19px;gap:13px 16px}.miniMetric+.miniMetric{border-left:0;padding-left:0}.miniMetric:nth-child(even){border-left:1px solid var(--line);padding-left:18px}.miniLabel{font-size:11px}.miniValue{font-size:13px}.metrics{gap:10px;margin:12px 0}.metric{padding:15px 14px;border-radius:13px}.metricLabel{font-size:12px}.metricIcon{width:26px;height:26px;border-radius:7px}.metricIcon svg{width:16px;height:16px}.metricNumber{font-size:24px;gap:4px;margin-top:10px;min-height:33px}.metricNumber small{font-size:11px}.metricNote{font-size:10px}.contentGrid,.lowerGrid{grid-template-columns:1fr;gap:12px}.lowerGrid{margin-top:12px}.chartPanel,.hardware,.clientsPanel,.quota{padding:20px}.hardwareHead{margin-bottom:19px}.hardwareRow{margin-bottom:17px}.hardwareFoot{padding-top:14px}.chartWrap{height:180px}.quotaValue{margin-top:18px}.quotaNote{margin-top:18px}.footer{align-items:flex-start;font-size:11px}.footerRight{align-items:flex-end;flex-direction:column;gap:6px}.footerLeft{max-width:210px}.clientTitle{max-width:220px}.clientTable{font-size:12px}.clientMac{font-size:10px}.clientIP{font-size:11px}}
+@media(max-width:520px){.metrics{grid-template-columns:1fr 1fr}.metricNumber{font-size:29px;min-height:38px}.metricNumber small{font-size:12px}.metricNote{font-size:11px}.scene{height:252px}.deviceNode{width:150px;left:48%;top:45%}.deviceNode::after{bottom:38px}.deviceNode .nodeTitle{margin-top:13px}.towerNode{left:-1%;width:51px}.towerArtwork{width:46px;height:58px}.towerNode .nodeTitle{font-size:10px}.towerNode .nodeSub{font-size:9px}.networkTag{font-size:10px;top:-16px}.clientsNode{width:88px}.clientChip{max-width:88px;padding:6px;gap:5px;font-size:9px}.clientChip svg{width:12px;height:12px}.clientChip::after{display:none}.nodeTitle{font-size:11px}.nodeSub{font-size:9px}.clientTitle{max-width:125px}.introActions .status{max-width:84px;white-space:normal;line-height:1.3}.intro h1{font-size:23px;letter-spacing:-.8px}.intro .subtitle{max-width:240px}.brandIcon{width:33px;height:33px;border-radius:10px}.brand{gap:9px}.themeControls{padding:3px}.themeControls button{padding:6px 7px}.notice{font-size:12px}.chartLegend{gap:11px;font-size:11px}.chartStats{font-size:11px;gap:17px}.clientTable th:nth-child(2),.clientTable td:nth-child(2){display:none}.mobileAddress{display:block}.clientTitle{max-width:210px}.clientMac{font-size:11px}.loginDialog{padding:27px}.liveBadge svg{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
-  main { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 44px 0 56px; }
+/* 光纤链路：双层细线、方向光脉冲与短拖尾。 */
+.wire{stroke:var(--wire);stroke-width:2.2;opacity:.7}
+.wireHighlight{fill:none;stroke:var(--surface);stroke-width:.65;opacity:.8;vector-effect:non-scaling-stroke}
+.signal{opacity:var(--down-opacity,.9);pointer-events:none;transition:opacity .8s}
+.signal.upstream{opacity:var(--up-opacity,.5)}
+.packetShape{transform:scale(var(--packet-x,1),var(--packet-y,1))}
+.packetTail{fill:none;stroke-width:2.1;stroke-linecap:round}
+.packetAura{fill:var(--blue);opacity:.09}
+.packetHead{fill:var(--surface);stroke:var(--blue);stroke-width:1.1}
+.upstream .packetAura{fill:var(--green)}
+.upstream .packetHead{stroke:var(--green);stroke-width:.9}
+.upstream .packetTail{stroke-width:1.5}
+.scene.idle .signal{opacity:0}
+.portRing{fill:var(--surface);stroke:var(--wire);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.chartWrap{height:210px;margin-top:17px}
+.chartSvg{overflow:visible}
+.chartGrid{stroke:var(--line);stroke-dasharray:0;opacity:.75;stroke-width:.8}
+.chartGrid.vertical{stroke-dasharray:2 6;opacity:.3}
+.chartAxis{font-size:11px;fill:var(--faint)}
+.chartDown{stroke-width:2.4}
+.chartUp{stroke-width:1.9;opacity:.9}
+.chartArea{fill:url(#chartDownGradient)}
+.chartAreaUp{fill:url(#chartUpGradient)}
+.chartPoint{fill:var(--surface);stroke:var(--blue);stroke-width:2}
+.chartPoint.up{stroke:var(--green);stroke-width:1.8}
+.chartPointHalo{fill:var(--blue);opacity:.1}
+.chartPointHalo.up{fill:var(--green)}
+.chartCursor{stroke:var(--faint);stroke-dasharray:3 4;stroke-width:.8;opacity:.6}
+.chartTooltip{position:absolute;z-index:3;top:14px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 6px 25px #00000012;font-size:12px;color:var(--muted);pointer-events:none;min-width:156px}
+.chartTooltip time{display:block;font-size:11px;color:var(--faint);margin-bottom:5px}
+.chartTooltip div{display:flex;justify-content:space-between;gap:18px;line-height:1.9}
+.chartTooltip b{font-size:12px;font-weight:550;font-variant-numeric:tabular-nums;color:var(--text)}
+.chartTooltip .downLabel{color:var(--blue)}
+.chartTooltip .upLabel{color:var(--green)}
+@media(max-width:760px){.chartWrap{height:200px}.chartStats{margin-top:19px}.chartTimes{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.signal{display:none}}
 
-  /* 头部 */
-  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
-  .eyebrow {
-    display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
-    font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); font-weight: 600;
-  }
-  .eyebrow::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
-  h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; color: #0b1220; }
-  .sub { margin: 0; font-size: 13px; color: var(--muted); }
 
-  .pill {
-    flex: none; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
-    border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--muted);
-    background: #fff; border: 1px solid var(--line);
-  }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; }
-  .pill.ok { color: #15803d; border-color: #ccebd7; background: #f4fbf6; }
-  .pill.ok .dot { background: var(--accent); }
-  .pill.warn { color: #b45309; border-color: #f2e2c4; background: #fffbf3; }
-  .pill.warn .dot { background: var(--warn); }
-  .pill.err { color: #b91c1c; border-color: #f3d1d1; background: #fef6f6; }
-  .pill.err .dot { background: var(--err); }
+/* 节点布局与拖动；坐标按画布比例保存，数据刷新不会重置手动位置。 */
+.scene{isolation:isolate;touch-action:pan-y}
+.wires{z-index:0;pointer-events:none}
+.sceneGlow,.scene::before,.connectionLabel{pointer-events:none}
+.towerNode,.deviceNode,.clientChip{transform:translate(-50%,-50%);right:auto;z-index:2;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.node img,.operatorIdentity img{user-select:none;-webkit-user-drag:none;pointer-events:none}
+.scene.is-dragging .node,.scene.is-dragging .clientChip{cursor:grabbing}
+.scene.is-dragging .deviceNode img{transition:none}
+.node.dragging,.clientChip.dragging{z-index:5;cursor:grabbing;filter:drop-shadow(0 8px 10px var(--product-shadow))}
+.clientsNode{inset:0;width:auto;pointer-events:none;z-index:2}
+.clientChip{pointer-events:auto;min-height:38px;max-width:175px;gap:9px;padding:9px 12px;font-size:12px}
+.clientChip:focus-visible{outline-offset:3px}
+.connectionLabel{transform:translate(-50%,-50%);white-space:nowrap}
+.topologyTools{display:flex;align-items:center;gap:14px}
+.layoutReset{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:5px 8px;font-size:11px;line-height:1.4}
+.layoutReset svg{width:12px;height:12px}
+.layoutReset:hover{color:var(--blue);border-color:var(--blue)}
+.operatorIdentity{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;line-height:1.4;margin-top:7px}
+.operatorIdentity img{width:25px;height:25px;display:block;object-fit:contain;background:#fff;border-radius:6px;padding:2px}
+.operatorFallback{display:flex;align-items:center;color:var(--blue)}
+.operatorFallback svg{width:18px;height:18px}
+.wire{stroke-width:3.6;opacity:.8}
+.wireHighlight{stroke-width:1.1;opacity:.7}
+.packetTail{stroke-width:3.2}
+.upstream .packetTail{stroke-width:2.3}
+@media(max-width:760px){.clientChip{font-size:11px;max-width:120px;padding:7px 9px;min-height:34px;gap:6px}.topologyTools{gap:8px}.layoutReset{font-size:10px;padding:4px 6px}.layoutReset svg{display:none}.operatorIdentity img{width:20px;height:20px}.operatorIdentity{gap:4px}}
+@media(max-width:520px){.deviceNode{width:140px}.clientChip{max-width:102px;padding:6px 8px;font-size:10px;min-height:32px}.clientChip svg{width:13px;height:13px}.operatorIdentity{font-size:10px;gap:3px}.operatorIdentity img{width:20px;height:20px;padding:1px;border-radius:4px}.liveBadge{font-size:10px}.topologyHead .panelSub{max-width:210px}}
 
-  .glass { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
-
-  /* 数据流 */
-  .flowPanel { margin-bottom: 14px; padding: 18px 20px 8px; }
-  .flowHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .flowTitle { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: #111827; }
-  .flowChips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .flowChip {
-    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 7px;
-    border: 1px solid var(--line); background: #fafbfc;
-    font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
-  .flowDot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
-
-  .scene { position: relative; height: 240px; margin-top: 8px; --flow-dur: 4.6s; }
-  .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .wire { fill: none; stroke: #cfd8e3; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-  .flow {
-    fill: none; stroke: #2563eb; stroke-width: 2.2; stroke-linecap: round;
-    stroke-dasharray: 6 44;
-    animation: dashMove var(--flow-dur) linear infinite;
-    transition: opacity .4s ease;
-  }
-  @keyframes dashMove { to { stroke-dashoffset: -100; } }
-  .scene.idle .flow { opacity: .45; }
-  .scene.warm .flow.trunk { stroke: #f59e0b; }
-  .scene.hot .flow.trunk { stroke: #ef4444; }
-
-  .nodeTower { position: absolute; left: 2.5%; top: 50%; width: clamp(42px, 8%, 66px); transform: translateY(-50%); text-align: center; color: #94a3b8; }
-  .towerIcon { width: 100%; }
-  .nodeLabel { margin: 6px 0 0; font-size: 11px; font-weight: 600; color: #475569; white-space: nowrap; }
-  .nodeSub { margin: 1px 0 0; font-size: 10px; color: var(--faint); }
-
-  .nodeDevice { position: absolute; left: 50%; top: 50%; width: clamp(124px, 22%, 210px); transform: translate(-50%, -50%); text-align: center; }
-  .deviceHalo, .deviceFloor { display: none; }
-  .nodeDevice img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgba(16, 24, 40, .14)); }
-  .deviceShot { position: relative; display: block; }
-  .deviceName { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: #334155; }
-  .deviceSub { margin: 0; font-size: 10px; color: var(--faint); }
-
-  .nodeClients { position: absolute; right: 2%; top: 0; bottom: 0; }
-  .client {
-    position: absolute; right: 0; transform: translateY(-50%);
-    display: flex; align-items: center; gap: 7px; min-width: 84px; padding: 7px 10px; border-radius: 9px;
-    border: 1px solid var(--line); background: #fff; color: #475569;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
-    white-space: nowrap;
-  }
-  .client.ghost { border-style: dashed; background: transparent; box-shadow: none; color: var(--faint); font-size: 11px; }
-  .client.ghost::after { display: none; }
-  .client svg { width: 16px; height: 16px; flex: none; color: #64748b; }
-  .clientName { font-size: 11px; white-space: nowrap; }
-  .client::after { content: ""; width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: var(--accent); }
-
-  .hint { margin: 0; font-size: 12px; color: var(--faint); }
-
-  .testBox { margin-bottom: 14px; padding: 14px 16px; }
-  .testHead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-  .testTitle { font-size: 12.5px; font-weight: 600; color: #111827; }
-  .testNote { font-size: 11px; color: var(--faint); }
-  .testForm { display: flex; gap: 8px; flex-wrap: wrap; }
-  .testForm input { height: 38px; flex: 1 1 150px; font-size: 13px; border-radius: 8px; }
-  .testForm #tPort { flex: 0 0 108px; }
-  .testForm button { height: 38px; padding: 0 18px; font-size: 12.5px; border-radius: 8px; }
-
-  .tip {
-    position: fixed; z-index: 70; min-width: 176px; max-width: 264px; padding: 10px 12px;
-    border-radius: 10px; border: 1px solid var(--line); background: #fff;
-    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, .18);
-    font-size: 12px; color: var(--text); pointer-events: none;
-  }
-  .tip[hidden] { display: none; }
-  .tipTitle { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #111827; }
-  .tipRow { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; color: var(--muted); }
-  .tipRow b { font-weight: 500; color: #0f172a; font-variant-numeric: tabular-nums; text-align: right; word-break: break-all; }
-  .tipNote { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--line); font-size: 10.5px; line-height: 1.5; color: var(--faint); }
-
-  input[type="password"], select {
-    width: 100%; height: 44px; padding: 0 13px; border-radius: 10px; outline: none;
-    border: 1px solid #dfe3ea; background: #fff; color: var(--text); font: inherit; font-size: 14px;
-    transition: border-color .18s, box-shadow .18s;
-  }
-  input[type="password"]::placeholder { color: #b6bec9; }
-  input[type="password"]:focus, select:focus { border-color: #94a3b8; box-shadow: 0 0 0 3px rgba(15, 23, 42, .06); }
-
-  button {
-    height: 44px; padding: 0 22px; border-radius: 10px; cursor: pointer;
-    border: 1px solid #0f172a; background: #0f172a; color: #fff;
-    font: inherit; font-size: 13.5px; font-weight: 500;
-    transition: background .18s, border-color .18s;
-  }
-  button:hover { background: #1e293b; }
-  button:active { transform: translateY(.5px); }
-  button:disabled { opacity: .55; cursor: default; }
-  .ghost { height: auto; padding: 5px 10px; border-radius: 8px; background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 500; }
-  .ghost:hover { background: #f3f5f8; color: var(--text); }
-
-  /* 数据卡片 */
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); grid-auto-flow: dense; gap: 10px; margin-top: 14px; }
-  .card {
-    position: relative; display: flex; flex-direction: column; gap: 6px;
-    min-height: 112px; padding: 14px 15px 13px; border-radius: 12px;
-    border: 1px solid var(--line); background: #fff;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
-  }
-  @media (hover: hover) { .card:hover { border-color: #d6dce5; } }
-  .card.wide { grid-column: span 2; }
-  .head { display: flex; align-items: center; gap: 8px; }
-  .ico { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: #64748b; background: #f3f5f8; }
-  .ico svg { width: 14px; height: 14px; }
-  .k { font-size: 12px; font-weight: 500; color: var(--muted); }
-  .v {
-    font-size: 25px; font-weight: 650; line-height: 1.25; letter-spacing: -.01em;
-    font-variant-numeric: tabular-nums; word-break: break-all; color: #0b1220;
-  }
-  .v.small { font-size: 16px; font-weight: 500; }
-  .card.wide .v { font-size: 28px; }
-  .card .s { margin-top: auto; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .card.warn .s { color: #b45309; }
-  .card.err .s { color: #b91c1c; }
-
-  .bar { display: none; height: 4px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: #eef1f5; }
-  .bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: #16a34a; transition: width .4s ease; }
-  .card.warn .bar i { background: var(--warn); }
-  .card.err .bar i { background: var(--err); }
-
-  /* 原始响应 */
-  details { margin-top: 14px; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
-  summary {
-    list-style: none; display: flex; align-items: center; justify-content: space-between;
-    padding: 13px 16px; cursor: pointer; user-select: none;
-    font-size: 12.5px; font-weight: 500; color: var(--muted);
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary::after {
-    content: ""; width: 6px; height: 6px; margin-right: 3px;
-    border-right: 1.5px solid #94a3b8; border-bottom: 1.5px solid #94a3b8;
-    transform: rotate(45deg) translateY(-2px); transition: transform .2s;
-  }
-  details[open] summary::after { transform: rotate(225deg) translateY(-2px); }
-  pre {
-    margin: 0; padding: 14px 16px 16px; max-height: 340px; overflow: auto;
-    border-top: 1px solid var(--line); background: #fafbfc;
-    font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: #475569;
-  }
-
-  footer {
-    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center;
-    margin-top: 22px; font-size: 11px; color: var(--faint);
-  }
-  footer > span { display: inline-flex; align-items: center; gap: 10px; }
-
-  /* 登录层 */
-  .loginLayer {
-    position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
-    background: rgba(15, 23, 42, .28);
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  }
-  .loginLayer[hidden] { display: none; }
-  .loginCard {
-    width: min(380px, 100%); padding: 28px 26px 24px; border-radius: 14px;
-    background: #fff; border: 1px solid var(--line);
-    box-shadow: 0 24px 60px -24px rgba(15, 23, 42, .28);
-  }
-  .loginCard .eyebrow { margin-bottom: 8px; }
-  .loginCard h2 { margin: 0 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.01em; color: #0b1220; }
-  .loginSub { margin: 0 0 18px; font-size: 12.5px; color: var(--muted); }
-  .loginCard input { width: 100%; }
-  .loginCard button { width: 100%; margin-top: 10px; }
-  .loginErr { margin: 10px 0 0; font-size: 12px; color: var(--err); }
-
-  @media (max-width: 720px) {
-    main { width: min(1080px, 100% - 28px); padding: 26px 0 36px; }
-    .top { margin-bottom: 16px; }
-    h1 { font-size: 23px; }
-    .eyebrow { margin-bottom: 8px; }
-    .pill { height: 30px; }
-    .flowPanel { padding: 15px 14px 4px; }
-    .scene { height: 190px; }
-    .nodeSub { display: none; }
-    .nodeDevice { width: clamp(112px, 30%, 176px); }
-    .nodeTower { width: 40px; }
-    .nodeClients { right: 1%; }
-    .client { min-width: 0; padding: 6px 8px; gap: 6px; }
-    .clientName { font-size: 10px; }
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .card { min-height: 104px; padding: 12px 12px 11px; }
-    .card.wide { grid-column: span 2; }
-    .card.wide .v { font-size: 24px; }
-    .v { font-size: 21px; }
-  }
-  @media (max-width: 420px) {
-    .grid { grid-template-columns: 1fr; }
-    .card.wide { grid-column: span 1; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
-  }
 </style>
 </head>
 <body>
-<main>
-  <header class="top">
-    <div>
-      <p class="eyebrow">ZTE V50 · RUN MONITOR</p>
-      <h1>中兴 V50 随身 WiFi</h1>
-      <p class="sub">运行监控 · 每 3 秒自动同步</p>
-    </div>
-    <span id="pill" class="pill"><i class="dot"></i><span id="pillText">待登录</span></span>
-  </header>
-
-  <section class="glass testBox" id="testBox" hidden>
-    <div class="testHead">
-      <span class="testTitle">测试连接</span>
-      <span class="testNote">仅本机测试，口令不写入本地存储</span>
-    </div>
-    <div class="testForm">
-      <input id="tHost" placeholder="设备 IP 或域名" autocomplete="off" spellcheck="false">
-      <input id="tPort" placeholder="端口 2333" inputmode="numeric" autocomplete="off">
-      <input id="tPwd" type="password" placeholder="UFI 口令" autocomplete="new-password">
-      <button id="tApply" type="button">连接</button>
-    </div>
-  </section>
-
-  <section class="glass panel flowPanel" aria-label="数据流拓扑">
-    <div class="flowHead">
-      <div>
-        <p class="flowTitle">实时数据流</p>
-        <p class="hint">基站 → 中兴 V50 → 接入设备</p>
-      </div>
-      <div class="flowChips">
-        <span class="flowChip"><i class="flowDot"></i><span id="rateText">↓ —</span></span>
-        <span class="flowChip"><span id="flowClients">在线 — 台</span></span>
-      </div>
-    </div>
-
-    <div class="scene" id="scene">
-      <svg class="wires" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
-                <g fill="none" stroke-linecap="round">
-          <path class="wire" pathLength="100" d="M 110 150 C 240 150 320 150 470 150"/>
-          <path class="flow trunk" pathLength="100" d="M 110 150 C 240 150 320 150 470 150"/>
-          <g id="clientWires"></g>
-        </g>
-      </svg>
-
-      <div class="nodeTower" id="towerNode">
-        <svg class="towerIcon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17 42 24 20l7 22"/>
-          <path d="M18.6 32h10.8M20.4 26h7.2"/>
-          <path d="M17.5 12.5a9.5 9.5 0 0 1 13 0"/>
-          <path d="M12.5 7.5a16.5 16.5 0 0 1 23 0"/>
-          <circle cx="24" cy="18" r="1.5" fill="currentColor" stroke="none"/>
-        </svg>
-        <p class="nodeLabel">5G 基站</p>
-        <p class="nodeSub">下行链路</p>
-      </div>
-
-      <div class="nodeDevice" id="deviceNode">
-        <span class="deviceShot">
-          <span class="deviceHalo" aria-hidden="true"></span>
-          <img src="assets/v50.webp" alt="中兴 V50 随身 WiFi" width="760" height="595">
-          <span class="deviceFloor" aria-hidden="true"></span>
-        </span>
-        <p class="deviceName">中兴 V50</p>
-        <p class="deviceSub">随身 WiFi</p>
-      </div>
-
-      <div class="nodeClients" id="clientList"></div>
-    </div>
-  </section>
-
-  <section class="grid" id="grid"></section>
-
-  <details class="glass">
-    <summary>原始响应</summary>
-    <pre id="raw">尚未检查</pre>
-  </details>
-
-  <footer>
-    <span id="modeText">连接方式：服务端转发</span>
-    <span>
-      <span id="timeText">&#160;</span>
-      <button id="logout" class="ghost" type="button">退出登录</button>
-    </span>
-  </footer>
-</main>
-
-<div id="tip" class="tip" hidden></div>
-
-<div id="login" class="loginLayer" hidden>
-  <div class="glass loginCard">
-    <p class="eyebrow">ZTE V50 · RUN MONITOR</p>
-    <h2>输入访问口令</h2>
-    <p class="loginSub">口令已在服务端预置，验证通过后进入运行监控。</p>
-    <input id="loginPwd" type="password" autocomplete="current-password" spellcheck="false" placeholder="请输入口令">
-    <button id="loginBtn" type="button">进入</button>
-    <p id="loginErr" class="loginErr" hidden></p>
-  </div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<linearGradient id="packetDownGradient" gradientUnits="userSpaceOnUse" x1="-26" x2="2" y1="0" y2="0"><stop offset="0" stop-color="var(--blue)" stop-opacity="0"/><stop offset=".5" stop-color="var(--blue)" stop-opacity=".2"/><stop offset="1" stop-color="var(--blue)" stop-opacity=".9"/></linearGradient>
+<linearGradient id="packetUpGradient" gradientUnits="userSpaceOnUse" x1="-18" x2="2" y1="0" y2="0"><stop offset="0" stop-color="var(--green)" stop-opacity="0"/><stop offset="1" stop-color="var(--green)" stop-opacity=".8"/></linearGradient>
+<symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="3"/><path d="M7 10V4m10 6V4M7 15h.01M11 15h.01M16 15h2M9 6a5 5 0 0 1 6 0M11 3a2 2 0 0 1 2 0"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></symbol>
+<symbol id="i-system" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 16v4h14v-4"/></symbol>
+<symbol id="i-today" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18M8 16h3"/></symbol>
+<symbol id="i-month" viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+<symbol id="i-computer" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M2 21h20l-2-5H4l-2 5Z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-10 4a5 5 0 0 1 6 0M12 20h.01"/></symbol>
+</defs></svg>
+<header class="shell navbar">
+<a class="brand" href="#overview" aria-label="V50 Monitor 首页"><span class="brandIcon"><svg class="icon"><use href="#i-router"/></svg></span><span class="brandName">V50<span>MONITOR</span></span></a>
+<nav class="navigation" aria-label="页面导航"><a href="#overview">网络总览</a><a href="#performance">运行状态</a><a href="#clients">接入设备</a></nav>
+<div class="themeControls" aria-label="外观模式">
+<button type="button" data-theme-choice="system" aria-label="跟随系统" title="跟随系统" aria-pressed="true"><svg class="icon"><use href="#i-system"/></svg><span>自动</span></button>
+<button type="button" data-theme-choice="light" aria-label="白天模式" title="白天模式" aria-pressed="false"><svg class="icon"><use href="#i-sun"/></svg><span>白天</span></button>
+<button type="button" data-theme-choice="dark" aria-label="深色模式" title="深色模式" aria-pressed="false"><svg class="icon"><use href="#i-moon"/></svg><span>深色</span></button>
+</div>
+</header>
+<main class="shell" id="overview">
+<div class="intro"><div><p class="eyebrow">YOUR NETWORK, AT A GLANCE</p><h1>V50 <span>/</span> 网络运行概览</h1><p class="subtitle" id="subtitle">每一次连接，都清晰可见。</p></div><div class="introActions"><span class="status" id="status" data-state="waiting" role="status"><i></i><span id="statusText">等待连接</span></span><button class="refreshButton" id="refresh" type="button" aria-label="立即刷新" title="立即刷新"><svg class="icon"><use href="#i-refresh"/></svg></button></div></div>
+<div id="notice" class="notice" role="status" hidden></div>
+<div id="demoNotice" class="notice demo" hidden>演示预览 · 以下为示例数据，主题和页面交互可体验，未连接真实设备。</div>
+<section class="panel topology" aria-labelledby="topologyTitle">
+<div class="panelHead topologyHead"><div><h2 class="panelTitle" id="topologyTitle">实时连接</h2><p class="panelSub" id="dragHint">按住节点可拖动，连线自动跟随</p></div><div class="topologyTools"><button class="layoutReset" id="resetLayout" type="button" hidden><svg class="icon"><use href="#i-refresh"/></svg>重置布局</button><span class="liveBadge"><svg class="icon"><use href="#i-shield"/></svg><span id="freshness">等待设备数据</span></span></div></div>
+<div class="scene idle" id="scene"><div class="sceneGlow" aria-hidden="true"></div>
+<svg class="wires" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><g id="trunkSignal"></g><g id="clientWires"></g></svg>
+<span class="connectionLabel" id="connectionLabel" aria-hidden="true">CELLULAR LINK</span>
+<button class="node towerNode" id="towerNode" type="button" aria-label="查看基站信号详情"><span class="networkTag" id="networkTag">—</span><svg class="towerArtwork" viewBox="0 0 80 90" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 84h36M29 83l11-53 11 53M33 65h14M35 53h10M31 74l16-9M34 59l10-6M36 46l7-5"/><circle cx="40" cy="25" r="3" fill="currentColor"/><path d="M29 16a14 14 0 0 0 0 18m22-18a14 14 0 0 1 0 18M22 9a24 24 0 0 0 0 32m36-32a24 24 0 0 1 0 32" opacity=".5"/></g></svg><span class="nodeTitle operatorIdentity"><img id="operatorLogo" alt="" width="23" height="23" draggable="false" hidden><span class="operatorFallback" id="operatorFallback"><svg class="icon"><use href="#i-wifi"/></svg></span><span id="towerName">蜂窝网络</span></span><span class="nodeSub" id="towerBand">等待连接</span></button>
+<button class="node deviceNode" id="deviceNode" type="button" aria-label="查看 V50 设备详情"><img draggable="false" src="assets/v50.webp" alt="银色中兴 V50 随身 WiFi" width="760" height="595"><span class="nodeTitle" id="deviceName">中兴 V50</span><span class="nodeSub" id="deviceConnection">随身 WiFi · 设备未连接</span></button>
+<div class="clientsNode" id="clientChips" aria-label="连接拓扑中的设备"></div></div>
+<div class="topologyFoot">
+<div class="miniMetric"><span class="miniLabel">运营商 / 网络</span><span class="miniValue" id="provider">—</span></div>
+<div class="miniMetric"><span class="miniLabel">信号强度 · RSRP</span><span class="miniValue"><span class="signalBars" aria-hidden="true" id="signalBars"><i></i><i></i><i></i><i></i></span><span id="signalValue" class="num">—</span><span id="signalQuality" style="font-size:11px;color:var(--faint)"></span></span></div>
+<div class="miniMetric"><span class="miniLabel">局域网网关</span><span class="miniValue mono" id="lanIp">—</span></div>
+<div class="miniMetric"><span class="miniLabel">连续运行</span><span class="miniValue num" id="uptime">—</span></div>
+</div></section>
+<section class="metrics" aria-label="核心网络指标">
+<article class="panel metric"><div class="metricTop"><span class="metricLabel">实时下行</span><span class="metricIcon blue"><svg class="icon"><use href="#i-down"/></svg></span></div><div class="metricNumber num"><span id="download">—</span><small id="downloadUnit">MB/s</small></div><span class="metricNote" id="downloadNote">等待实时数据</span></article>
+<article class="panel metric"><div class="metricTop"><span class="metricLabel">实时上行</span><span class="metricIcon green"><svg class="icon"><use href="#i-up"/></svg></span></div><div class="metricNumber num"><span id="upload">—</span><small id="uploadUnit">MB/s</small></div><span class="metricNote" id="uploadNote">等待实时数据</span></article>
+<article class="panel metric"><div class="metricTop"><span class="metricLabel">今日流量</span><span class="metricIcon"><svg class="icon"><use href="#i-today"/></svg></span></div><div class="metricNumber num"><span id="daily">—</span><small id="dailyUnit">GB</small></div><span class="metricNote">设备统计 · 当日累计</span></article>
+<article class="panel metric"><div class="metricTop"><span class="metricLabel">本月流量</span><span class="metricIcon"><svg class="icon"><use href="#i-month"/></svg></span></div><div class="metricNumber num"><span id="monthly">—</span><small id="monthlyUnit">GB</small></div><span class="metricNote">设备统计 · 当月累计</span></article>
+</section>
+<div class="contentGrid" id="performance">
+<section class="panel chartPanel" aria-labelledby="chartTitle"><div class="panelHead"><div><h2 class="panelTitle" id="chartTitle">速率趋势</h2><p class="panelSub">当前页面最近 60 次采样</p></div><div class="chartLegend"><span><i></i>下行</span><span><i></i>上行</span></div></div><div class="chartStats"><span>下行峰值<b class="num" id="peakDown">—</b></span><span>上行峰值<b class="num" id="peakUp">—</b></span></div><div class="chartWrap"><svg class="chartSvg" id="chartSvg" viewBox="0 0 650 200" preserveAspectRatio="none" role="img" aria-label="上下行速率趋势图，尚无采样"><defs><linearGradient id="chartDownGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--blue)" stop-opacity=".14"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient><linearGradient id="chartUpGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--green)" stop-opacity=".08"/><stop offset="1" stop-color="var(--green)" stop-opacity="0"/></linearGradient></defs><g id="chartGrid"></g><path class="chartArea" id="chartArea"/><path class="chartAreaUp" id="chartAreaUp"/><path class="chartDown" id="chartDown"/><path class="chartUp" id="chartUp"/><g id="chartMarkers"></g><g id="chartHover" style="display:none"><line class="chartCursor" id="chartCursor"/><circle class="chartPoint" id="hoverDown" r="3.4"/><circle class="chartPoint up" id="hoverUp" r="3.1"/></g></svg><div class="chartEmpty" id="chartEmpty">连接后开始记录</div><div id="chartTooltip" class="chartTooltip" hidden></div></div><div class="chartTimes"><span id="chartStart">—</span><span id="chartEnd">现在</span></div></section>
+<section class="panel hardware" aria-labelledby="hardwareTitle"><div class="panelHead hardwareHead"><div><h2 class="panelTitle" id="hardwareTitle">设备状态</h2><p class="panelSub">温度、负载与存储</p></div><span class="countBadge" id="hardwareStatus">未连接</span></div><div class="hardwareRow"><div class="hardwareLabel"><span>CPU 占用</span><strong class="num" id="cpu">—</strong></div><div class="bar" id="cpuBar"><i></i></div></div><div class="hardwareRow"><div class="hardwareLabel"><span>内存占用</span><strong class="num" id="memory">—</strong></div><div class="bar green" id="memoryBar"><i></i></div></div><div class="hardwareRow"><div class="hardwareLabel"><span>内部存储</span><strong class="num" id="storage">—</strong></div><div class="bar" id="storageBar"><i></i></div></div><div class="hardwareFoot"><span>设备温度<b class="num" id="temperature">—</b></span><span>UFI-TOOLS<b class="num" id="version">—</b></span></div></section>
+</div>
+<div class="lowerGrid">
+<section class="panel clientsPanel" id="clients" aria-labelledby="clientsTitle"><div class="panelHead"><div><h2 class="panelTitle" id="clientsTitle">接入设备</h2><p class="panelSub" id="clientSummary">等待官方后台数据</p></div><span class="countBadge num" id="clientCount">— 台</span></div><table class="clientTable"><thead><tr><th scope="col">设备</th><th scope="col">IP 地址</th><th scope="col">连接方式</th></tr></thead><tbody id="clientRows"><tr><td colspan="3" class="emptyRow">连接后显示设备列表</td></tr></tbody></table></section>
+<section class="panel quota" aria-labelledby="quotaTitle"><div class="panelHead"><div><h2 class="panelTitle" id="quotaTitle">流量额度</h2><p class="panelSub" id="quotaPeriod">设备配置阈值</p></div><svg class="icon" style="color:var(--faint)"><use href="#i-month"/></svg></div><div class="quotaValue num" id="quotaRemaining">—<small>剩余额度</small></div><div class="quotaLabel"><span id="quotaUsed">等待额度配置</span><span class="num" id="quotaPercent">—</span></div><div class="bar" id="quotaBar"><i></i></div><div class="quotaDetails"><span>总额度 <b class="num" id="quotaTotal">—</b></span><span id="quotaReference">—</span></div><p class="quotaNote" id="quotaNote">额度来自设备设置，实际套餐用量以运营商账单为准。</p></section>
 </div>
 
-<noscript><p style="padding:16px">此页面需要启用 JavaScript。</p></noscript>
-
+<footer class="footer"><span class="footerLeft"><svg class="icon"><use href="#i-shield"/></svg><span id="modeText">只读监控 · 安全连接</span></span><span class="footerRight"><span id="syncTime">等待同步</span><button type="button" class="textButton" id="logout" hidden>退出登录</button></span></footer>
+</main>
+<div id="tip" class="tip" hidden role="tooltip"></div>
+<dialog class="loginDialog" id="loginDialog" aria-labelledby="loginTitle" aria-describedby="loginDescription"><form id="loginForm"><div class="brand"><span class="brandIcon"><svg class="icon"><use href="#i-router"/></svg></span><span class="brandName">V50 MONITOR</span></div><h2 id="loginTitle">你的网络，尽在眼前。</h2><p id="loginDescription">输入访问口令，查看 V50 的实时运行状态。</p><label for="loginPwd">访问口令</label><input id="loginPwd" type="password" autocomplete="current-password" placeholder="请输入访问口令" required><button id="loginButton" class="primaryButton" type="submit">进入监控</button><p class="loginError" id="loginError" role="alert" hidden></p></form><div class="loginTheme themeControls" aria-label="登录页外观模式"><button type="button" data-theme-choice="system" aria-label="跟随系统" aria-pressed="true"><svg class="icon"><use href="#i-system"/></svg><span>自动</span></button><button type="button" data-theme-choice="light" aria-label="白天模式" aria-pressed="false"><svg class="icon"><use href="#i-sun"/></svg><span>白天</span></button><button type="button" data-theme-choice="dark" aria-label="深色模式" aria-pressed="false"><svg class="icon"><use href="#i-moon"/></svg><span>深色</span></button></div><div class="sampleNote">想先看看界面？ <a class="demoLink" href="?demo=1">打开演示预览</a></div></dialog>
+<noscript><p class="shell">请启用 JavaScript 以使用运行监控。</p></noscript>
 <script>
-(function () {
-  'use strict';
-
-  var $ = function (id) { return document.getElementById(id); };
-  var pill = $('pill');
-  var pillText = $('pillText');
-  var raw = $('raw');
-  var grid = $('grid');
-  var loginLayer = $('login');
-  var loginPwd = $('loginPwd');
-  var loginBtn = $('loginBtn');
-  var loginErr = $('loginErr');
-  var logoutBtn = $('logout');
-  var testBox = $('testBox');
-  var tHost = $('tHost');
-  var tPort = $('tPort');
-  var tPwd = $('tPwd');
-
-  var state = { authed: false, busy: false, timer: null, lastDaily: null, lastAt: 0, clientSig: '', data: null, override: null };
-  var last = {};
-  var DEMO = new URLSearchParams(location.search).get('demo') === '1';
-
-  var DEMO_DATA = {
-    ms: 68,
-    version: { model: 'U30Air', nickname: '预览设备', app_ver: '4.1.5', app_ver_code: '20261010' },
-    needToken: true,
-    selinux: { selinux: 'Enforcing' },
-    device: {
-      daily_data: 123456789, monthly_data: 9876543210,
-      internal_available_storage: 5000000000, internal_used_storage: 20000000000, internal_total_storage: 25000000000,
-      cpu_temp: 47, cpu_usage: 23.5, mem_usage: 61.2,
-      current_now: -350000, voltage_now: 3900000, is_reached_data_flow_limit: false
-    },
-    deviceStatus: 200,
-    deviceError: null,
-    at: { result: '+CSQ: 25,99 OK' },
-    official: {
-      lanIp: '192.168.0.1', staNum: 4, rx: 2400000, tx: 180000,
-      cell: { provider: '中国移动', type: '5G', rsrp: -63, rsrq: -9, sinr: 21, pci: 482, cellId: '0x1A2B3C4D', band: 'n41' },
-      clients: [
-        { name: 'iPhone 15', ip: '192.168.0.12', mac: 'A4:83:E7:12:34:56', wired: false },
-        { name: 'iPad Pro', ip: '192.168.0.13', mac: 'B8:27:EB:AA:BB:CC', wired: false },
-        { name: 'MacBook', ip: '192.168.0.14', mac: '3C:22:FB:11:22:33', wired: false },
-        { name: '客厅电视', ip: '192.168.0.15', mac: 'D8:3A:DD:44:55:66', wired: true }
-      ]
-    }
-  };
-
-  var ICONS = {
-    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg>',
-    auth: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
-    device: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="9" rx="2.5"/><path d="M7 17v3M17 17v3M8 12.5h.01M12 12.5h.01"/></svg>',
-    version: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg>',
-    temp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v6"/></svg>',
-    cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>',
-    mem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 7V5M16 7V5M8 19v-2M16 19v-2M8 12h8"/></svg>',
-    storage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>',
-    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>',
-    month: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-    limit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/></svg>',
-    selinux: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
-    signal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-3M9 20v-7M14 20V8M19 20V4"/></svg>',
-    name: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M8 10h4M8 14h8"/></svg>',
-    lanip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
-    clients: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 15.2c2.1.6 3 2.2 3 4.8"/></svg>'
-  };
-
-  var CARDS = [
-    ['link', '连通性'],
-    ['auth', '认证'],
-    ['name', '设备名称'],
-    ['device', '设备型号'],
-    ['lanip', '局域网 IP'],
-    ['clients', '接入设备'],
-    ['version', '版本'],
-    ['temp', '温度'],
-    ['cpu', 'CPU 占用'],
-    ['mem', '内存占用'],
-    ['storage', '内部存储'],
-    ['today', '当日流量'],
-    ['month', '当月流量'],
-    ['limit', '流量限额'],
-    ['selinux', 'SELinux'],
-    ['signal', '蜂窝信号']
-  ];
-
-  CARDS.forEach(function (item, index) {
-    var cardEl = document.createElement('div');
-    cardEl.className = 'card' + (item[0] === 'link' || item[0] === 'auth' ? ' wide' : '');
-    cardEl.id = 'card_' + item[0];
-    cardEl.style.setProperty('--i', index);
-    cardEl.innerHTML =
-      '<div class="head"><span class="ico">' + (ICONS[item[0]] || '') + '</span><span class="k">' + item[1] + '</span></div>' +
-      '<strong class="v" id="v_' + item[0] + '">—</strong>' +
-      '<span class="s" id="s_' + item[0] + '">&#160;</span>' +
-      '<div class="bar" id="bar_' + item[0] + '"><i></i></div>';
-    grid.appendChild(cardEl);
-  });
-
-  function card(key, value, sub, cls, barPercent) {
-    var box = $('card_' + key);
-    var v = $('v_' + key);
-    var s = $('s_' + key);
-    box.classList.remove('ok', 'warn', 'err');
-    if (cls) box.classList.add(cls);
-    v.textContent = value == null ? '—' : String(value);
-    v.className = 'v' + (String(value).length > 12 ? ' small' : '');
-    s.textContent = sub == null ? '\u00a0' : String(sub);
-    var bar = $('bar_' + key);
-    if (typeof barPercent === 'number' && isFinite(barPercent)) {
-      bar.style.display = 'block';
-      bar.firstElementChild.style.width = Math.max(0, Math.min(100, barPercent)) + '%';
-    } else {
-      bar.style.display = 'none';
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const svgNS='http://www.w3.org/2000/svg';
+const demo=new URLSearchParams(location.search).get('demo')==='1';
+const state={authed:false,busy:false,timer:null,data:null,receivedAt:0,history:[],lastOfficialAt:0,clientSig:'',flowAverage:0,flowOn:false,offline:false,tipAnchor:null,tipKind:null};
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+let preference=['system','light','dark'].includes(document.documentElement.dataset.preference)?document.documentElement.dataset.preference:'system';
+function applyTheme(p,save=false){preference=p;const theme=p==='system'?(systemTheme.matches?'dark':'light'):p;document.documentElement.dataset.theme=theme;document.documentElement.dataset.preference=p;document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#0c1017':'#f5f6f8';document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===p)));if(save){try{localStorage.setItem('v50-theme',p)}catch{}}}
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.themeChoice,true)));systemTheme.addEventListener('change',()=>{if(preference==='system')applyTheme('system')});applyTheme(preference);
+const icon=name=>{const s=document.createElementNS(svgNS,'svg');s.classList.add('icon');s.setAttribute('aria-hidden','true');const u=document.createElementNS(svgNS,'use');u.setAttribute('href','#i-'+name);s.append(u);return s};
+const set=(id,value)=>{const node=$(id);if(node)node.textContent=value==null||value===''?'—':String(value)};
+const number=value=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
+function measure(value,rate=false){const n=number(value);if(n===null||n<0)return ['—',rate?'MB/s':'GB'];let v=n,i=0;const units=['B','KB','MB','GB','TB'];while(v>=1024&&i<4){v/=1024;i++}return [v.toFixed(i===0?0:v>=100?0:v>=10?1:2),units[i]+(rate?'/s':'')]}
+const format=(n,rate=false)=>{const a=measure(n,rate);return a[0]==='—'?'—':a.join(' ')};
+function metric(id,value,rate=false){const [v,u]=measure(value,rate);set(id,v);set(id+'Unit',u)}
+function temp(value){let n=number(value);if(n===null||n<0)return null;return n>=1000?n/1000:n>=200?n/10:n}
+function duration(value){const n=number(value);if(n===null||n<0)return '—';let m=Math.floor(n/60000);const d=Math.floor(m/1440),h=Math.floor(m%1440/60);m%=60;return (d?d+' 天 ':'')+(h||d?h+' 小时 ': '')+m+' 分钟'}
+function time(t){return new Date(t).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function status(text,level){set('statusText',text);$('status').dataset.state=level}
+function notice(text){$('notice').hidden=!text;set('notice',text||'')}
+function bar(id,percent){const n=number(percent);$(id).firstElementChild.style.width=(n===null?0:Math.max(0,Math.min(100,n)))+'%';$(id).classList.toggle('warn',n!==null&&n>=85&&n<95);$(id).classList.toggle('error',n!==null&&n>=95)}
+function deviceGlyph(client){return client.wired||/pc|mac|book|laptop|电脑|电视|tv|nas|desktop/i.test(client.name)?'computer':'phone'}
+function svgEl(tag,attrs={}){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
+function fitPackets(){const r=$('scene').getBoundingClientRect();$('scene').style.setProperty('--packet-x',1000/Math.max(1,r.width));$('scene').style.setProperty('--packet-y',300/Math.max(1,r.height))}
+const topology={positions:new Map(),nodes:new Map(),links:new Map(),clientKeys:[],drag:null,frame:0,suppressNode:null,suppressUntil:0};
+function reverseLink(path){const p=path.match(/-?[\d.]+/g).map(Number);return `M ${p[6]} ${p[7]} C ${p[4]} ${p[5]} ${p[2]} ${p[3]} ${p[0]} ${p[1]}`}
+function updateLink(group,path){if(group.dataset.path===path)return;group.dataset.path=path;group.querySelectorAll('.wire,.wireHighlight').forEach(p=>p.setAttribute('d',path));group.querySelectorAll('animateMotion').forEach(a=>a.setAttribute('path',a.parentElement.classList.contains('upstream')?reverseLink(path):path))}
+function positionNode(key,el,base){const scene=$('scene'),w=scene.clientWidth,h=scene.clientHeight;const p=topology.positions.get(key)||base;const padX=Math.min(.48,(el.offsetWidth/2+8)/w),padY=Math.min(.48,(el.offsetHeight/2+22)/h);const x=Math.max(padX,Math.min(1-padX,p.x)),y=Math.max(padY,Math.min(1-padY,p.y));el.style.left=x*100+'%';el.style.top=y*100+'%';return {x,y}}
+function anchorFor(key,towards){const el=topology.nodes.get(key);const target=topology.nodes.get(towards);if(!el||!target)return null;const source=key==='device'?el.querySelector('img'):key==='tower'?el.querySelector('.towerArtwork'):el;const box=source.getBoundingClientRect(),other=target.getBoundingClientRect(),scene=$('scene').getBoundingClientRect();const right=other.left+other.width/2>box.left+box.width/2;return {x:((right?box.right:box.left)-scene.left)/scene.width*1000,y:(box.top+box.height/2-scene.top)/scene.height*300}}
+function curveBetween(a,b){const dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)<50){const bend=dy*.45;return `M ${a.x} ${a.y} C ${a.x} ${a.y+bend} ${b.x} ${b.y-bend} ${b.x} ${b.y}`}const bend=Math.abs(dx)*.46,dir=dx>=0?1:-1;return `M ${a.x} ${a.y} C ${a.x+dir*bend} ${a.y} ${b.x-dir*bend} ${b.y} ${b.x} ${b.y}`}
+function layoutTopology(){
+  topology.frame=0;const scene=$('scene'),w=scene.clientWidth,n=topology.clientKeys.length;
+  scene.style.height=Math.max(w<520?310:360,n*(w<520?46:52)+60)+'px';
+  positionNode('tower',$('towerNode'),{x:w<520?.09:.085,y:.5});
+  positionNode('device',$('deviceNode'),{x:w<520?.43:.5,y:.47});
+  topology.clientKeys.forEach((key,i)=>{const node=topology.nodes.get(key);positionNode(key,node,{x:1-(node.offsetWidth/2+(w<760?3:22))/w,y:(i+1)/(n+1)})});
+  fitPackets();
+  for(const [key,link]of topology.links){const from=key==='trunk'?'tower':'device',to=key==='trunk'?'device':key;const a=anchorFor(from,to),b=anchorFor(to,from);if(!a||!b)continue;updateLink(link,curveBetween(a,b));if(key==='trunk'){const label=$('connectionLabel');label.style.left=(a.x+b.x)/20+'%';label.style.top=((a.y+b.y)/6-5)+'%'}}
+  $('resetLayout').hidden=topology.positions.size===0;
+}
+function queueLayout(){if(!topology.frame)topology.frame=requestAnimationFrame(layoutTopology)}
+function bindDrag(node,key){
+  topology.nodes.set(key,node);node.setAttribute('aria-describedby','dragHint');node.setAttribute('aria-roledescription','可拖动节点');
+  node.addEventListener('dragstart',e=>e.preventDefault());
+  node.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;const r=node.getBoundingClientRect(),s=$('scene').getBoundingClientRect();topology.drag={node,key,id:e.pointerId,x:e.clientX,y:e.clientY,base:{x:(r.left+r.width/2-s.left)/s.width,y:(r.top+r.height/2-s.top)/s.height},width:s.width,height:s.height,moved:false};node.setPointerCapture(e.pointerId);hideTip()});
+  node.addEventListener('pointermove',e=>{const d=topology.drag;if(!d||d.node!==node||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<4)return;d.moved=true;e.preventDefault();node.classList.add('dragging');$('scene').classList.add('is-dragging');topology.positions.set(key,{x:d.base.x+dx/d.width,y:d.base.y+dy/d.height});queueLayout()});
+  const finish=e=>{const d=topology.drag;if(!d||d.node!==node||e.pointerId!==d.id)return;topology.drag=null;node.classList.remove('dragging');$('scene').classList.remove('is-dragging');if(node.hasPointerCapture(e.pointerId))node.releasePointerCapture(e.pointerId);if(d.moved){topology.suppressNode=node;topology.suppressUntil=performance.now()+350;queueLayout()}if(state.data)drawClients(state.data.official)};
+  node.addEventListener('pointerup',finish);node.addEventListener('pointercancel',finish);node.addEventListener('lostpointercapture',finish);
+  node.addEventListener('click',e=>{if(topology.suppressNode===node&&performance.now()<topology.suppressUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+  node.addEventListener('keydown',e=>{const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!delta)return;e.preventDefault();const r=node.getBoundingClientRect(),s=$('scene').getBoundingClientRect(),step=e.shiftKey?20:6;topology.positions.set(key,{x:(r.left+r.width/2-s.left+delta[0]*step)/s.width,y:(r.top+r.height/2-s.top+delta[1]*step)/s.height});hideTip();queueLayout()});
+}
+function setupTopology(){bindDrag($('towerNode'),'tower');bindDrag($('deviceNode'),'device');const group=$('trunkSignal');paintLink(group,'M 100 150 C 230 150 330 150 470 150',.8);topology.links.set('trunk',group);$('resetLayout').addEventListener('click',()=>{topology.positions.clear();hideTip();queueLayout()});$('deviceNode').querySelector('img').addEventListener('load',queueLayout);if(typeof ResizeObserver!=='undefined')new ResizeObserver(queueLayout).observe($('scene'))}
+function renderOperator(provider){const name=String(provider||'');let file='';if(/移动|mobile|cmcc/i.test(name))file='china-mobile.svg';else if(/联通|unicom|cucc/i.test(name))file='china-unicom.svg';else if(/电信|telecom|ctcc/i.test(name))file='china-telecom.svg';const img=$('operatorLogo'),fallback=$('operatorFallback');img.hidden=!file;fallback.hidden=!!file;if(file&&img.dataset.file!==file){img.dataset.file=file;img.src='assets/operators/'+file;img.onload=queueLayout;img.onerror=()=>{img.hidden=true;fallback.hidden=false;queueLayout()}}queueLayout()}
+function paintLink(group,path,phase=0){
+  group.append(svgEl('path',{class:'wire',d:path}),svgEl('path',{class:'wireHighlight',d:path}));
+  const points=path.match(/-?[\d.]+/g).map(Number);
+  const reversed=`M ${points[6]} ${points[7]} C ${points[4]} ${points[5]} ${points[2]} ${points[3]} ${points[0]} ${points[1]}`;
+  for(const upstream of [false,true]){
+    const dur=upstream?7.6:5.6;
+    for(let i=0;i<(upstream?1:2);i++){
+      const motion=svgEl('g',{class:'signal '+(upstream?'upstream':'downstream')});
+      const shape=svgEl('g',{class:'packetShape'});
+      shape.append(svgEl('path',{class:'packetTail',d:upstream?'M -18 0 H 0':'M -26 0 H 0',stroke:upstream?'url(#packetUpGradient)':'url(#packetDownGradient)'}),svgEl('circle',{class:'packetAura',r:4.7}),svgEl('circle',{class:'packetHead',r:upstream?1.3:1.7}));
+      const animation=svgEl('animateMotion',{dur:dur+'s',repeatCount:'indefinite',rotate:'auto',path:upstream?reversed:path,begin:-(phase+i*dur/2)+'s',calcMode:'paced'});
+      motion.append(shape,animation);group.append(motion);
     }
   }
-
-  function resetCards() {
-    CARDS.forEach(function (item) { card(item[0], '—', '\u00a0', '', null); });
+}
+function drawClients(official){const clients=Array.isArray(official?.clients)?official.clients:[];const wifi=number(official?.staNum);const count=clients.length?clients.length:wifi;const stale=!!state.data?.officialStale;
+const sig=JSON.stringify([clients,wifi,stale]);if(sig===state.clientSig){queueLayout();return}if(topology.drag)return;state.clientSig=sig;
+const wired=clients.filter(c=>c.wired).length;set('clientCount',count===null?'— 台':count+' 台');set('clientSummary',official?(clients.length?`${clients.length-wired} 台无线 · ${wired} 台有线${stale?' · 上次读取的列表':''}`:wifi?'设备在线，暂未返回详细列表':'当前没有接入设备'):'等待官方后台数据');
+const body=$('clientRows');body.replaceChildren();if(!clients.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.className='emptyRow';td.textContent=official?(wifi?'设备在线，详细列表暂不可用':'暂无接入设备'):'连接后显示设备列表';tr.append(td);body.append(tr)}
+for(const c of clients){const tr=document.createElement('tr'),name=document.createElement('td'),ip=document.createElement('td'),type=document.createElement('td'),identity=document.createElement('div'),glyph=document.createElement('span'),info=document.createElement('div'),title=document.createElement('div'),mac=document.createElement('div'),badge=document.createElement('span');identity.className='clientIdentity';glyph.className='clientGlyph';glyph.append(icon(deviceGlyph(c)));title.className='clientTitle';title.textContent=c.name||'未命名设备';title.title=c.name||'未命名设备';mac.className='clientMac mono';mac.textContent=c.mac||'MAC 未提供';const mobileIP=document.createElement('div');mobileIP.className='clientMac mono mobileAddress';mobileIP.textContent=c.ip||'IP 未提供';info.append(title,mac,mobileIP);identity.append(glyph,info);name.append(identity);ip.className='clientIP mono';ip.textContent=c.ip||'—';badge.className='connectionType';badge.textContent=c.wired?'有线':'Wi-Fi';type.append(badge);tr.append(name,ip,type);body.append(tr)}
+const group=$('clientWires'),chips=$('clientChips');
+for(const key of topology.clientKeys){topology.nodes.delete(key);topology.links.delete(key)}
+group.replaceChildren();chips.replaceChildren();topology.clientKeys=[];
+const show=clients.length?clients:[{name:count?count+' 台设备在线':'等待接入',waiting:!count,placeholder:true}];
+show.forEach((c,i)=>{
+  const key='client:'+(c.mac||c.ip||(c.name||'unknown')+':'+i);
+  const b=document.createElement('button');b.type='button';b.className='clientChip'+(c.waiting?' waiting':'');b.title=c.name||'接入设备';b.dataset.clientKey=key;
+  b.append(icon(deviceGlyph(c)));const label=document.createElement('span');label.textContent=c.name||'未命名设备';b.append(label);
+  bindDrag(b,key);b.addEventListener('click',()=>{$('clients').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
+  chips.append(b);topology.clientKeys.push(key);
+  const link=svgEl('g');paintLink(link,'M 535 150 C 670 150 730 150 880 150',i*.95);group.append(link);topology.links.set(key,link);
+});
+queueLayout();}
+function smoothSegment(points){
+  if(!points.length)return '';
+  let path=`M ${points[0][0]} ${points[0][1]}`;
+  if(points.length<2)return path;
+  const slopes=points.slice(1).map((p,i)=>(p[1]-points[i][1])/(p[0]-points[i][0]));
+  const tangents=points.map((_,i)=>i===0?slopes[0]:i===points.length-1?slopes.at(-1):slopes[i-1]*slopes[i]<=0?0:2*slopes[i-1]*slopes[i]/(slopes[i-1]+slopes[i]));
+  slopes.forEach((d,i)=>{if(d===0){tangents[i]=tangents[i+1]=0;return}const a=tangents[i]/d,b=tangents[i+1]/d,norm=a*a+b*b;if(norm>9){const scale=3/Math.sqrt(norm);tangents[i]=scale*a*d;tangents[i+1]=scale*b*d}});
+  for(let i=1;i<points.length;i++){const [x0,y0]=points[i-1],[x1,y1]=points[i],dx=(x1-x0)/3;path+=` C ${x0+dx} ${y0+tangents[i-1]*dx},${x1-dx} ${y1-tangents[i]*dx},${x1} ${y1}`}
+  return path;
+}
+let chartGeometry={width:0,height:200,plotWidth:0,max:1,baseline:174,top:18};
+function chart(){
+  const width=Math.max(240,$('chartSvg').getBoundingClientRect().width),plotWidth=width-70;
+  $('chartSvg').setAttribute('viewBox',`0 0 ${width} 200`);
+  const h=state.history,valid=h.filter(p=>p.rx!==null&&p.tx!==null);
+  $('chartEmpty').hidden=valid.length>1;set('chartEmpty',valid.length?'正在记录，等待下一次采样':'连接后开始记录');
+  const peak=Math.max(1024,...valid.flatMap(p=>[p.rx,p.tx]));
+  const unit=peak>=1048576?1048576:peak>=1024?1024:1;
+  const unitName=unit===1048576?'MB/s':unit===1024?'KB/s':'B/s';
+  const scaled=peak*1.12/unit,magnitude=10**Math.floor(Math.log10(scaled));
+  const max=([1,2,2.5,5,10].find(n=>n*magnitude>=scaled)||10)*magnitude*unit;
+  chartGeometry={width,height:200,plotWidth,max,baseline:174,top:18};
+  const grid=$('chartGrid');grid.replaceChildren();
+  for(let i=0;i<3;i++){
+    const y=18+i*78,value=max/unit*(1-i/2);
+    const label=svgEl('text',{class:'chartAxis',x:plotWidth+12,y:y+4});
+    label.textContent=(value===0?'0':Number(value.toFixed(2)))+(i===0?' '+unitName:'');
+    grid.append(svgEl('line',{class:'chartGrid',x1:0,x2:plotWidth,y1:y,y2:y}),label);
   }
-
-  function resetAuthCards() {
-    state.lastDaily = null;
-    state.lastAt = 0;
-    ['name', 'device', 'lanip', 'clients', 'version', 'temp', 'cpu', 'mem', 'storage', 'today', 'month', 'limit', 'signal'].forEach(function (key) {
-      card(key, '—', '\u00a0', '', null);
-    });
+  for(let i=1;i<4;i++)grid.append(svgEl('line',{class:'chartGrid vertical',x1:plotWidth*i/4,x2:plotWidth*i/4,y1:18,y2:174}));
+  for(const key of ['rx','tx']){
+    const segments=[];let current=[];
+    h.forEach((p,i)=>{if(p[key]===null){if(current.length)segments.push(current);current=[]}else current.push([plotWidth*i/59,174-156*Math.min(p[key]/max,1)])});
+    if(current.length)segments.push(current);
+    const line=segments.map(smoothSegment).join(' ');
+    const fill=segments.filter(p=>p.length>1).map(p=>smoothSegment(p)+` L ${p.at(-1)[0]} 174 L ${p[0][0]} 174 Z`).join(' ');
+    $(key==='rx'?'chartDown':'chartUp').setAttribute('d',line);$(key==='rx'?'chartArea':'chartAreaUp').setAttribute('d',fill);
   }
-
-  function setPill(text, cls) {
-    pillText.textContent = text;
-    pill.className = 'pill' + (cls ? ' ' + cls : '');
-  }
-
-  function fmtBytes(n) {
-    if (n == null || n === '' || isNaN(Number(n))) return '—';
-    var v = Number(n);
-    if (v < 1024) return v + ' B';
-    var units = ['KB', 'MB', 'GB', 'TB'];
-    var i = -1;
-    do { v /= 1024; i++; } while (v >= 1024 && i < units.length - 1);
-    return v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2) + ' ' + units[i];
-  }
-
-  function fmtBuild(code) {
-    var s = String(code || '');
-    if (/^\d{8}$/.test(s)) return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
-    return s || '—';
-  }
-
-  function fmtRate(v) {
-    if (v == null || isNaN(v)) return '—';
-    if (v < 1024) return Math.round(v) + ' B/s';
-    if (v < 1048576) return (v / 1024).toFixed(1) + ' KB/s';
-    return (v / 1048576).toFixed(2) + ' MB/s';
-  }
-
-  // 不同固件温度单位不同：47 / 470 / 30147
-  function fmtTemp(v) {
-    if (v == null || v === '' || isNaN(Number(v))) return null;
-    var n = Number(v);
-    if (n >= 1000) n = n / 1000;
-    else if (n >= 200) n = n / 10;
-    return Math.round(n * 10) / 10;
-  }
-
-  var SVG_NS = 'http://www.w3.org/2000/svg';
-  var CLIENT_ICONS = [
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg>',
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M11 18h2"/></svg>',
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.8"/><path d="M2 19h20"/></svg>'
-  ];
-  var CLIENT_NAMES = ['手机', '平板', '电脑'];
-
-  function layoutClients(n, clients) {
-    var list_ = clients || [];
-    var sig = String(n) + '|' + list_.map(function (c) { return (c.name || '') + (c.ip || ''); }).join('|');
-    if (state.clientSig === sig) return;
-    state.clientSig = sig;
-
-    var list = $('clientList');
-    var group = $('clientWires');
-    if (!list || !group) return;
-    list.textContent = '';
-    group.textContent = '';
-
-    var count = n == null ? 0 : Math.min(n, 5);
-    if (count === 0) {
-      var ghost = document.createElement('div');
-      ghost.className = 'client ghost';
-      ghost.style.top = '50%';
-      ghost.textContent = n === 0 ? '暂无接入设备' : '等待设备数据';
-      list.appendChild(ghost);
-      return;
-    }
-
-    for (var i = 0; i < count; i++) {
-      var y = 300 * (i + 1) / (count + 1);
-      var d = 'M 530 150 C 660 150 740 ' + y + ' 905 ' + y;
-
-      var base = document.createElementNS(SVG_NS, 'path');
-      base.setAttribute('class', 'wire');
-      base.setAttribute('pathLength', '100');
-      base.setAttribute('d', d);
-      group.appendChild(base);
-
-      var flow = document.createElementNS(SVG_NS, 'path');
-      flow.setAttribute('class', 'flow');
-      flow.setAttribute('pathLength', '100');
-      flow.setAttribute('d', d);
-      flow.style.animationDelay = (-(i * 0.27)).toFixed(2) + 's';
-      group.appendChild(flow);
-
-      var chip = document.createElement('div');
-      chip.className = 'client';
-      chip.style.top = (y / 3) + '%';
-      chip.dataset.index = String(i);
-
-      var ico = document.createElement('span');
-      ico.className = 'clientIcon';
-      ico.innerHTML = CLIENT_ICONS[i % CLIENT_ICONS.length];
-
-      var name = document.createElement('span');
-      name.className = 'clientName';
-      var label = list_[i] && list_[i].name ? list_[i].name : (i < CLIENT_NAMES.length ? CLIENT_NAMES[i] : '设备');
-      name.textContent = label.length > 11 ? label.slice(0, 11) + '…' : label;
-
-      chip.appendChild(ico);
-      chip.appendChild(name);
-      list.appendChild(chip);
-    }
-  }
-
-  function updateFlow(data) {
-    var now = Date.now();
-    var today = data.device && data.device.daily_data != null ? Number(data.device.daily_data) : null;
-    var derived = null;
-
-    if (today != null && state.lastDaily != null && now - state.lastAt > 600) {
-      derived = Math.max(0, (today - state.lastDaily) / ((now - state.lastAt) / 1000));
-    }
-    if (today != null && !isNaN(today)) {
-      state.lastDaily = today;
-      state.lastAt = now;
-    }
-
-    var rx = data.official && data.official.rx != null ? Number(data.official.rx) : null;
-    var tx = data.official && data.official.tx != null ? Number(data.official.tx) : null;
-    var down = rx != null ? rx : derived;
-    var total = rx != null || tx != null ? (rx || 0) + (tx || 0) : down;
-
-    var parts = [];
-    if (down != null) parts.push('↓ ' + fmtRate(down));
-    if (tx != null) parts.push('↑ ' + fmtRate(tx));
-
-    var rateText = $('rateText');
-    if (rateText) rateText.textContent = parts.length ? parts.join(' · ') : '↓ —';
-
-    var st = data.official ? data.official.staNum : null;
-    layoutClients(st, data.official && data.official.clients);
-    var scene = $('scene');
-    if (scene) {
-      var avg = total;
-      if (total != null) {
-        state.rateAvg = state.rateAvg == null ? total : state.rateAvg * 0.6 + total * 0.4;
-        avg = state.rateAvg;
-      }
-      var on = !!state.flowOn;
-      if (avg == null) on = false;
-      else if (on) on = avg >= 92160;
-      else on = avg > 133120;
-      state.flowOn = on;
-
-      var idle = st === 0 || avg == null || !on;
-      var dur = idle ? 14 : Math.max(2.6, 5.2 - Math.log10(avg + 1) * 0.36);
-      scene.style.setProperty('--flow-dur', dur.toFixed(2) + 's');
-      scene.classList.toggle('idle', idle);
-      scene.classList.toggle('warm', !idle && avg >= 5 * 1048576);
-      scene.classList.toggle('hot', avg >= 10 * 1048576);
-    }
-
-    var fc = $('flowClients');
-    if (fc) fc.textContent = st != null ? '在线 ' + st + ' 台' : '在线 — 台';
-  }
-
-  function showLogin(message) {
-    clearTimeout(state.timer);
-    state.authed = false;
-    document.body.classList.add('locked');
-    loginLayer.hidden = false;
-    setPill('待登录', '');
-    if (message) {
-      loginErr.textContent = message;
-      loginErr.hidden = false;
-    } else {
-      loginErr.hidden = true;
-    }
-    setTimeout(function () { loginPwd.focus(); }, 60);
-  }
-
-  function hideLogin() {
-    loginLayer.hidden = true;
-    document.body.classList.remove('locked');
-  }
-
-  function render(data) {
-    last = data;
-    state.data = data;
-    if (data.allowOverride && testBox) testBox.hidden = false;
-    $('modeText').textContent = data.usingOverride ? '连接方式：页面测试' : '连接方式：服务端转发';
-    card('link', data.ms + ' ms', '聚合读取 5 项', data.ms > 3000 ? 'warn' : 'ok', null);
-
-    var ver = data.version || {};
-    card('name', ver.nickname || '—', ver.nickname ? '设备别名' : '未设置别名', '', null);
-    card('device', ver.model || '—', '设备型号', '', null);
-    card('version', ver.app_ver || '—', '构建：' + fmtBuild(ver.app_ver_code), '', null);
-
-    if (data.selinux) {
-      card('selinux', data.selinux.selinux || '—', '设备内核状态', data.selinux.selinux === 'Enforcing' ? 'ok' : 'warn', null);
-    }
-
-    if (data.deviceStatus === 401) {
-      card('auth', '口令失效', '请核对 DEVICE_TOKEN_HASH', 'err', null);
-      setPill('认证异常', 'err');
-      resetAuthCards();
-      return;
-    }
-
-    if (!data.device) {
-      card('auth', '读取失败', data.deviceError || '设备未返回数据', 'err', null);
-      setPill('异常', 'err');
-      resetAuthCards();
-      return;
-    }
-
-    card('auth', data.needToken ? '已通过' : '未启用口令', data.needToken ? '服务端签名校验通过' : '设备未开启登录认证', 'ok', null);
-    setPill('正常', 'ok');
-
-    var d = data.device;
-    var lanIp = data.official && data.official.lanIp ? data.official.lanIp : null;
-    card('lanip', lanIp || '—', lanIp ? '局域网网关' : '官方后台未就绪', lanIp ? '' : 'warn', null);
-    var staNum = data.official && data.official.staNum != null ? data.official.staNum : null;
-    card('clients', staNum != null ? staNum + ' 台' : '—', staNum != null ? '当前接入设备' : '官方后台未就绪', staNum != null ? '' : 'warn', null);
-    var temp = fmtTemp(d.cpu_temp);
-    card('temp', temp == null ? '—' : temp + ' °C', '最高传感器温度', temp >= 70 ? 'err' : temp >= 60 ? 'warn' : 'ok', null);
-    card('cpu', d.cpu_usage == null ? '—' : Number(d.cpu_usage).toFixed(1) + '%', '整机 CPU 占用', d.cpu_usage >= 85 ? 'warn' : '', Number(d.cpu_usage));
-    card('mem', d.mem_usage == null ? '—' : Number(d.mem_usage).toFixed(1) + '%', '内存占用', d.mem_usage >= 90 ? 'warn' : '', Number(d.mem_usage));
-
-    var used = Number(d.internal_used_storage || 0);
-    var total = Number(d.internal_total_storage || 0);
-    var avail = Number(d.internal_available_storage || 0);
-    var pct = total > 0 ? (used / total) * 100 : null;
-    card('storage', fmtBytes(used), total > 0 ? '总 ' + fmtBytes(total) + ' / 可用 ' + fmtBytes(avail) : '未读取到容量', pct >= 90 ? 'warn' : '', pct);
-
-    card('today', fmtBytes(d.daily_data), '当日累计', '', null);
-    card('month', fmtBytes(d.monthly_data), '当月累计', '', null);
-    card('limit', d.is_reached_data_flow_limit ? '已达阈值' : '正常', d.is_reached_data_flow_limit ? '已触发流量限制' : '未触发流量限制', d.is_reached_data_flow_limit ? 'warn' : 'ok', null);
-
-    var result = data.at && typeof data.at.result === 'string' ? data.at.result : '';
-    var m = result.match(/([0-9]{1,2}),([0-9]{1,2})/);
-    var csq = m ? Number(m[1]) : null;
-    var cell = (data.official && data.official.cell) || {};
-    if (csq != null && csq !== 99) {
-      card('signal', (-113 + 2 * csq) + ' dBm', 'CSQ ' + csq + ' / 卡槽 0', csq <= 5 ? 'err' : csq <= 12 ? 'warn' : 'ok', null);
-    } else if (cell.rsrp != null) {
-      card('signal', cell.rsrp + ' dBm', 'RSRP · ' + (cell.type || '蜂窝'), cell.rsrp >= -80 ? 'ok' : cell.rsrp >= -100 ? 'warn' : 'err', null);
-    } else {
-      card('signal', '—', csq === 99 ? '设备未上报信号值' : 'AT+CSQ 无有效返回', '', null);
-    }
-
-    raw.textContent = JSON.stringify(data, null, 2);
-    updateFlow(data);
-  }
-
-  async function runCheck() {
-    if (state.busy || !state.authed) return;
-    if (DEMO) {
-      render(DEMO_DATA);
-      return;
-    }
-    state.busy = true;
-    setPill('同步中', 'checking');
-
-    var ctrl = new AbortController();
-    var timeoutId = setTimeout(function () { ctrl.abort(); }, 8000);
-
-    try {
-      var res = await fetch(statusUrl(), { cache: 'no-store', signal: ctrl.signal });
-      var data = null;
-      try { data = await res.json(); } catch (e) { data = null; }
-
-      if (res.status === 401) {
-        setPill('未授权', 'err');
-        card('link', '401', '设备拒绝了签名请求', 'err', null);
-        return;
-      }
-
-      $('timeText').textContent = '同步于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
-
-      if (!res.ok || !data) {
-        setPill('异常', 'err');
-        card('link', 'HTTP ' + res.status, (data && data.error) || '状态接口返回异常', 'err', null);
-        return;
-      }
-
-      render(data);
-    } catch (err) {
-      setPill('连接失败', 'err');
-      card('link', '不可达', err && err.name === 'AbortError' ? '超时' : '网络错误', 'err', null);
-    } finally {
-      clearTimeout(timeoutId);
-      state.busy = false;
-      schedule();
-    }
-  }
-
-  function schedule() {
-    clearTimeout(state.timer);
-    if (!state.authed) return;
-    state.timer = setTimeout(function () {
-      if (document.hidden) { schedule(); return; }
-      runCheck();
-    }, 3000);
-  }
-
-  async function doLogin() {
-    var pwd = loginPwd.value;
-    if (!pwd) {
-      loginErr.textContent = '请输入口令';
-      loginErr.hidden = false;
-      return;
-    }
-    loginBtn.disabled = true;
-    loginBtn.textContent = '验证中';
-    try {
-      var res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ password: pwd })
-      });
-      var data = null;
-      try { data = await res.json(); } catch (e) { data = null; }
-
-      if (res.ok) {
-        loginPwd.value = '';
-        state.authed = true;
-        hideLogin();
-        resetCards();
-        runCheck();
-      } else {
-        loginErr.textContent = (data && data.error) || '登录失败';
-        loginErr.hidden = false;
-        loginPwd.select();
-      }
-    } catch (err) {
-      loginErr.textContent = '无法连接服务，请稍后再试。';
-      loginErr.hidden = false;
-    } finally {
-      loginBtn.disabled = false;
-      loginBtn.textContent = '进入';
-    }
-  }
-
-  async function doLogout() {
-    try { await fetch('/api/logout', { method: 'POST' }); } catch (e) { /* 忽略 */ }
-    loginPwd.value = '';
-    resetCards();
-    raw.textContent = '尚未检查';
-    $('timeText').textContent = '\u00a0';
-    showLogin('');
-  }
-
-  var tip = $('tip');
-  var tipAnchor = null;
-
-  function tipShow(anchor, title, rows, note) {
-    if (!tip) return;
-    tip.textContent = '';
-    var head = document.createElement('p');
-    head.className = 'tipTitle';
-    head.textContent = title;
-    tip.appendChild(head);
-    rows.forEach(function (r) {
-      if (r[1] == null || r[1] === '') return;
-      var row = document.createElement('div');
-      row.className = 'tipRow';
-      var k = document.createElement('span');
-      k.textContent = r[0];
-      var v = document.createElement('b');
-      v.textContent = String(r[1]);
-      row.appendChild(k);
-      row.appendChild(v);
-      tip.appendChild(row);
-    });
-    if (note) {
-      var p = document.createElement('p');
-      p.className = 'tipNote';
-      p.textContent = note;
-      tip.appendChild(p);
-    }
-    tip.hidden = false;
-    tipAnchor = anchor;
-    tipPlace();
-  }
-
-  function tipPlace() {
-    if (!tip || tip.hidden || !tipAnchor) return;
-    var r = tipAnchor.getBoundingClientRect();
-    var w = tip.offsetWidth;
-    var h = tip.offsetHeight;
-    var x = r.left + r.width / 2 - w / 2;
-    var y = r.top - h - 10;
-    if (y < 8) y = r.bottom + 10;
-    tip.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
-    tip.style.top = y + 'px';
-  }
-
-  function tipHide() {
-    if (tip) tip.hidden = true;
-    tipAnchor = null;
-  }
-
-  function towerRows() {
-    var d = state.data || {};
-    var c = (d.official && d.official.cell) || {};
-    var o = d.official || {};
-    return [
-      ['运营商', c.provider || '—'],
-      ['网络', c.type || '—'],
-      ['RSRP', c.rsrp != null ? c.rsrp + ' dBm' : '—'],
-      ['RSRQ', c.rsrq != null ? c.rsrq + ' dB' : ''],
-      ['SINR', c.sinr != null ? c.sinr + ' dB' : ''],
-      ['PCI', c.pci != null ? c.pci : ''],
-      ['小区 ID', c.cellId || ''],
-      ['频段', c.band || ''],
-      ['下行', o.rx != null ? fmtRate(o.rx) : '—'],
-      ['上行', o.tx != null ? fmtRate(o.tx) : '—']
-    ];
-  }
-
-  function deviceRows() {
-    var d = state.data || {};
-    var dev = d.device || {};
-    var o = d.official || {};
-    var ver = d.version || {};
-    var temp = fmtTemp(dev.cpu_temp);
-    return [
-      ['型号', ver.model || '—'],
-      ['温度', temp != null ? temp + ' °C' : '—'],
-      ['CPU', dev.cpu_usage != null ? dev.cpu_usage + '%' : '—'],
-      ['内存', dev.mem_usage != null ? dev.mem_usage + '%' : '—'],
-      ['存储', dev.internal_total_storage
-        ? fmtBytes(dev.internal_used_storage) + ' / ' + fmtBytes(dev.internal_total_storage)
-        : '—'],
-      ['今日', dev.daily_data != null ? fmtBytes(dev.daily_data) : '—'],
-      ['本月', dev.monthly_data != null ? fmtBytes(dev.monthly_data) : '—'],
-      ['下行', o.rx != null ? fmtRate(o.rx) : '—'],
-      ['上行', o.tx != null ? fmtRate(o.tx) : '—']
-    ];
-  }
-
-  function clientInfo(i) {
-    var d = state.data || {};
-    var c = ((d.official && d.official.clients) || [])[i];
-    if (!c) {
-      return { title: CLIENT_NAMES[i] || '接入设备', rows: [['状态', '在线']], note: '' };
-    }
-    return {
-      title: c.name || ('接入设备 ' + (i + 1)),
-      rows: [
-        ['IP', c.ip || '—'],
-        ['MAC', c.mac || '—'],
-        ['连接', c.wired ? '有线' : '无线']
-      ],
-      note: '该固件不提供按设备的速率与流量明细'
-    };
-  }
-
-  function bindNode(node, title, rowsFn) {
-    if (!node) return;
-    node.addEventListener('mouseenter', function () { tipShow(node, title, rowsFn()); });
-    node.addEventListener('mouseleave', tipHide);
-    node.addEventListener('click', function (e) {
-      e.stopPropagation();
-      tipShow(node, title, rowsFn());
-    });
-  }
-
-  function showClientTip(chip) {
-    var info = clientInfo(Number(chip.dataset.index || 0));
-    tipShow(chip, info.title, info.rows, info.note);
-  }
-
-  bindNode($('towerNode'), '5G 基站', towerRows);
-  bindNode($('deviceNode'), '中兴 V50', deviceRows);
-
-  var clientListNode = $('clientList');
-  if (clientListNode) {
-    clientListNode.addEventListener('mouseover', function (e) {
-      var chip = e.target.closest ? e.target.closest('.client') : null;
-      if (chip && !chip.classList.contains('ghost')) showClientTip(chip);
-    });
-    clientListNode.addEventListener('mouseout', function (e) {
-      var chip = e.target.closest ? e.target.closest('.client') : null;
-      if (chip && !chip.contains(e.relatedTarget)) tipHide();
-    });
-    clientListNode.addEventListener('click', function (e) {
-      var chip = e.target.closest ? e.target.closest('.client') : null;
-      if (chip && !chip.classList.contains('ghost')) {
-        e.stopPropagation();
-        showClientTip(chip);
-      }
-    });
-  }
-
-  window.addEventListener('scroll', tipHide, { passive: true });
-  window.addEventListener('resize', tipHide);
-  document.addEventListener('click', function (e) {
-    if (tipAnchor && !e.target.closest('#towerNode, #deviceNode, #clientList')) tipHide();
-  });
-
-  tHost.value = localStorage.getItem('ufi_test_host') || '';
-  tPort.value = localStorage.getItem('ufi_test_port') || '';
-  if (['127.0.0.1', 'localhost', '::1'].indexOf(location.hostname) >= 0) testBox.hidden = false;
-
-  $('tApply').addEventListener('click', function () {
-    var h = tHost.value.trim();
-    if (!h) { tHost.focus(); return; }
-    localStorage.setItem('ufi_test_host', h);
-    localStorage.setItem('ufi_test_port', tPort.value.trim());
-    state.override = {
-      host: h,
-      port: tPort.value.trim(),
-      pwd: tPwd.value || (state.override && state.override.pwd) || ''
-    };
-    runCheck();
-  });
-
-  loginBtn.addEventListener('click', doLogin);
-  loginPwd.addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
-  logoutBtn.addEventListener('click', doLogout);
-
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && state.authed) {
-      clearTimeout(state.timer);
-      runCheck();
-    }
-  });
-
-  var spotRaf = 0, spotX = 0, spotY = 0;
-  window.addEventListener('pointermove', function (e) {
-    spotX = e.clientX;
-    spotY = e.clientY;
-    if (!spotRaf) {
-      spotRaf = requestAnimationFrame(function () {
-        spotRaf = 0;
-        document.documentElement.style.setProperty('--mx', spotX + 'px');
-        document.documentElement.style.setProperty('--my', spotY + 'px');
-      });
-    }
-  }, { passive: true });
-
-  function statusUrl() {
-    var o = state.override;
-    if (!o || !o.host) return '/api/status';
-    var q = '?host=' + encodeURIComponent(o.host);
-    if (o.port) q += '&port=' + encodeURIComponent(o.port);
-    if (o.pwd) q += '&pwd=' + encodeURIComponent(o.pwd);
-    return '/api/status' + q;
-  }
-
-  async function boot() {
-    resetCards();
-
-    if (DEMO) {
-      state.authed = true;
-      document.body.classList.remove('locked');
-      loginLayer.hidden = true;
-      logoutBtn.hidden = true;
-      testBox.hidden = true;
-      $('modeText').textContent = '连接方式：本地预览';
-      runCheck();
-      return;
-    }
-
-    try {
-      var sres = await fetch('/api/session', { cache: 'no-store' });
-      if (sres.ok) {
-        state.authed = true;
-        hideLogin();
-        logoutBtn.hidden = false;
-        runCheck();
-      } else {
-        logoutBtn.hidden = true;
-        showLogin('');
-      }
-    } catch (e) {
-      logoutBtn.hidden = true;
-      showLogin('无法连接服务端');
-    }
-  }
-
-  boot();
+  const markers=$('chartMarkers');markers.replaceChildren();
+  if(h.length&&h.at(-1).rx!==null&&h.at(-1).tx!==null){const p=h.at(-1),x=plotWidth*(h.length-1)/59;for(const key of ['rx','tx']){const y=174-156*Math.min(p[key]/max,1),up=key==='tx'?' up':'';markers.append(svgEl('circle',{class:'chartPointHalo'+up,cx:x,cy:y,r:7}),svgEl('circle',{class:'chartPoint'+up,cx:x,cy:y,r:3}))}}
+  set('peakDown',valid.length?format(Math.max(...valid.map(p=>p.rx)),true):'—');set('peakUp',valid.length?format(Math.max(...valid.map(p=>p.tx)),true):'—');
+  set('chartStart',h.length?time(h[0].at):'—');set('chartEnd',h.length?time(h.at(-1).at):'现在');
+  $('chartSvg').setAttribute('aria-label',valid.length?`上下行速率趋势，${valid.length} 个有效采样；下行峰值 ${$('peakDown').textContent}，上行峰值 ${$('peakUp').textContent}`:'上下行速率趋势，尚无有效采样');
+  hideChartTooltip();
+}
+function hideChartTooltip(){$('chartTooltip').hidden=true;$('chartHover').style.display='none'}
+$('chartSvg').addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const rect=$('chartSvg').getBoundingClientRect(),x=e.clientX-rect.left,g=chartGeometry;
+  const index=Math.round(x/g.plotWidth*59),p=state.history[index];
+  if(!p||p.rx===null||p.tx===null||x<0||x>g.plotWidth){hideChartTooltip();return}
+  const px=g.plotWidth*index/59;const cursor=$('chartCursor');for(const [k,v]of Object.entries({x1:px,x2:px,y1:18,y2:174}))cursor.setAttribute(k,v);
+  for(const [id,key]of [['hoverDown','rx'],['hoverUp','tx']]){$(id).setAttribute('cx',px);$(id).setAttribute('cy',174-156*Math.min(p[key]/g.max,1))}
+  $('chartHover').style.display='';const tip=$('chartTooltip');tip.replaceChildren();
+  const t=document.createElement('time');t.textContent=time(p.at);tip.append(t);
+  for(const [label,key,cls]of [['下行','rx','downLabel'],['上行','tx','upLabel']]){const row=document.createElement('div'),name=document.createElement('span'),val=document.createElement('b');name.textContent=label;name.className=cls;val.textContent=format(p[key],true);row.append(name,val);tip.append(row)}
+  tip.hidden=false;tip.style.left=Math.max(0,Math.min(rect.width-tip.offsetWidth,px>rect.width/2?px-tip.offsetWidth-14:px+14))+'px';
+});
+$('chartSvg').addEventListener('pointerleave',hideChartTooltip);
+function record(rx,tx,at){state.history.push({rx:number(rx),tx:number(tx),at});state.history=state.history.slice(-60);chart()}
+function renderQuota(d){const q=d.dataLimit;let used=null;const core=d.device||{};if(q?.reference==='android')used=number(q.period==='daily'?core.daily_data:core.monthly_data);else if(q?.period==='monthly'&&!d.officialStale)used=number(d.official?.monthlyBytes);const max=number(q?.maxBytes),enabled=q?.enabled===true;const pct=used!==null&&max?used/max*100:null;set('quotaPeriod',q?(q.period==='daily'?'每日':'每月')+'设备配置阈值':'设备配置阈值');set('quotaTotal',format(max));set('quotaUsed',!q?'额度配置暂不可用':!enabled?'设备未启用额度限制':used===null?'暂无对应统计数据':'已用 '+format(used));set('quotaPercent',enabled&&pct!==null?pct.toFixed(1)+'%':'—');$('quotaRemaining').replaceChildren();const value=document.createTextNode(enabled&&used!==null&&max?format(Math.max(0,max-used)):enabled?'—':'未启用');const small=document.createElement('small');small.textContent=enabled?'剩余额度':'额度限制';$('quotaRemaining').append(value,small);bar('quotaBar',enabled?pct:null);set('quotaReference',q?(q.reference==='android'?'设备统计':'官方后台统计'):'—');set('quotaNote',q?.reference==='default'&&q.period==='daily'?'官方后台尚未提供同口径日用量，暂不推算剩余额度。':'额度来自设备设置，实际套餐用量以运营商账单为准。')}
+function render(data){state.data=data;state.receivedAt=Date.now();state.offline=false;$('overview').classList.remove('offline');const d=data.device||{},o=data.official,c=o?.cell||{},v=data.version||{};const validDevice=!!data.device&&data.deviceStatus===200;const stale=!!data.officialStale;notice(!validDevice?(data.deviceError||'设备信息读取失败，请检查设备口令或网络。'):!o?'设备已连接，官方后台信息暂不可用。':stale?'官方后台响应较慢，连接信息暂显示上次读取的数据。':'');status(!validDevice?'设备读取异常':!o?'部分数据可用':stale?'数据更新延迟':'运行正常',!validDevice?'error':!o||stale?'warn':'ok');set('subtitle',demo?'中兴 V50 · 示例运行状态':v.nickname?`${v.nickname} · 自动同步中`:'每一次连接，都清晰可见。');set('deviceName',v.nickname||'中兴 V50');set('deviceConnection',validDevice?'UFI-TOOLS 已连接':'设备信息不可用');set('networkTag',c.type||'—');set('towerName',c.provider||'蜂窝网络');renderOperator(c.provider);set('towerBand',c.band||'频段未提供');set('provider',c.provider?[c.provider,c.type].filter(Boolean).join(' · '):'—');set('lanIp',o?.lanIp);set('uptime',duration(d.boot_time));set('version',v.app_ver);const rsrp=number(c.rsrp);const strength=rsrp===null?0:rsrp>=-80?4:rsrp>=-95?3:rsrp>=-110?2:1;set('signalValue',rsrp===null?'—':rsrp+' dBm');set('signalQuality',rsrp===null?'':strength===4?'优秀':strength===3?'良好':strength===2?'一般':'较弱');$('signalBars').style.color=strength>2?'var(--green)':strength===2?'var(--orange)':'var(--red)';$('signalBars').querySelectorAll('i').forEach((el,i)=>el.classList.toggle('active',i<strength));
+metric('download',o?.rx,true);metric('upload',o?.tx,true);metric('daily',d.daily_data);metric('monthly',d.monthly_data);set('downloadNote',o?(stale?'上次读取的下行速率':'蜂窝网络 · 下载速率'):'等待实时数据');set('uploadNote',o?(stale?'上次读取的上行速率':'蜂窝网络 · 上传速率'):'等待实时数据');const cpu=number(d.cpu_usage),mem=number(d.mem_usage),t=temp(d.cpu_temp),used=number(d.internal_used_storage),total=number(d.internal_total_storage);set('cpu',cpu===null?'—':cpu.toFixed(1)+'%');set('memory',mem===null?'—':mem.toFixed(1)+'%');set('temperature',t===null?'—':t.toFixed(1)+'°C');set('storage',used!==null&&total!==null?format(used)+' / '+format(total):'—');bar('cpuBar',cpu);bar('memoryBar',mem);bar('storageBar',used!==null&&total?used/total*100:null);set('hardwareStatus',!validDevice?'读取失败':(t!==null&&t>=70)||(cpu!==null&&cpu>=95)?'负载较高':'正常');
+renderQuota(data);drawClients(o);const sampleAt=number(data.officialUpdatedAt)||Date.now();if(!demo){if(o&&!stale&&validDevice){if(sampleAt!==state.lastOfficialAt){record(o.rx,o.tx,sampleAt);state.lastOfficialAt=sampleAt}}else record(null,null,Date.now())}
+$('scene').style.setProperty('--down-opacity',number(o?.rx)>0?.95:0);$('scene').style.setProperty('--up-opacity',number(o?.tx)>0?.55:0);const rate=(number(o?.rx)||0)+(number(o?.tx)||0);state.flowAverage=state.flowAverage*.6+rate*.4;state.flowOn=state.flowOn?state.flowAverage>=92160:state.flowAverage>133120;$('scene').classList.toggle('idle',!validDevice||!o||stale||!state.flowOn);$('scene').classList.toggle('warm',rate>=5*1048576&&rate<10*1048576);$('scene').classList.toggle('hot',rate>=10*1048576);$('scene').style.setProperty('--flow-dur',Math.max(2.6,5.2-Math.log10(state.flowAverage+1)*.36)+'s');set('modeText',demo?'演示预览 · 示例数据':'只读监控 · 设备口令由服务端保管');
+updateTime();if(state.tipAnchor)showTip(state.tipAnchor,state.tipKind)}
+function updateTime(){if(!state.receivedAt)return;set('syncTime',(demo?'示例数据 · ':'同步于 ')+time(state.receivedAt));const d=state.data;if(d?.officialUpdatedAt){const sec=Math.max(0,Math.floor((Date.now()-d.officialUpdatedAt)/1000));set('freshness',state.offline?'连接中断':demo?'演示数据':sec<8&&!d.officialStale?'实时数据 · 自动同步':`连接信息 ${sec} 秒前`)}else set('freshness',state.offline?'连接中断':demo?'演示数据':'连接信息待就绪')}
+function failure(message){state.offline=true;$('overview').classList.add('offline');status('连接中断','error');notice(message+(state.receivedAt?' 当前保留上次读取的数据。':''));$('scene').classList.add('idle');record(null,null,Date.now());updateTime()}
+function showLogin(message=''){state.authed=false;clearTimeout(state.timer);$('logout').hidden=true;set('loginError',message);$('loginError').hidden=!message;status('等待登录','waiting');if(!$('loginDialog').open)$('loginDialog').showModal()}
+function hideLogin(){if($('loginDialog').open)$('loginDialog').close();$('logout').hidden=demo;state.authed=true}
+function schedule(){clearTimeout(state.timer);if(state.authed&&!demo)state.timer=setTimeout(()=>{if(document.hidden)schedule();else poll()},3000)}
+async function poll(){if(!state.authed||state.busy||demo)return;state.busy=true;$('refresh').disabled=true;$('refresh').classList.add('loading');const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8500);try{const res=await fetch('/api/status',{cache:'no-store',signal:ctrl.signal});if(res.status===401){showLogin('访问会话已过期，请重新输入口令。');return}const data=await res.json();if(!res.ok)throw new Error(data.error||'设备状态暂时不可用');render(data)}catch(e){failure(e.name==='AbortError'?'设备读取超时，请稍后重试。':e.message||'无法连接监控服务。')}finally{clearTimeout(timer);state.busy=false;$('refresh').disabled=false;$('refresh').classList.remove('loading');schedule()}}
+$('refresh').addEventListener('click',()=>{if(demo){render(DEMO);return}if(!state.authed){showLogin();return}clearTimeout(state.timer);poll()});$('loginDialog').addEventListener('cancel',e=>{if(!state.authed)e.preventDefault()});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const pwd=$('loginPwd').value;if(!pwd)return;$('loginButton').disabled=true;set('loginButton','验证中…');$('loginError').hidden=true;try{const res=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pwd}),signal:AbortSignal.timeout(10000)});const d=await res.json();if(!res.ok)throw new Error(d.error||'口令不正确');$('loginPwd').value='';hideLogin();await poll()}catch(error){set('loginError',error.name==='TimeoutError'?'连接超时，请重试。':error.message);$('loginError').hidden=false;$('loginPwd').select()}finally{$('loginButton').disabled=false;set('loginButton','进入监控')}});
+function clearPrivateData(){state.data=null;state.receivedAt=0;state.history=[];state.lastOfficialAt=0;state.clientSig='';state.flowAverage=0;state.flowOn=false;state.offline=false;hideTip();render({version:{model:'V50'},device:null,deviceStatus:0,official:null,dataLimit:null});state.data=null;state.receivedAt=0;notice('');set('syncTime','等待同步');set('subtitle','每一次连接，都清晰可见。');set('freshness','等待设备数据');chart()}
+$('logout').addEventListener('click',async()=>{const b=$('logout');b.disabled=true;try{const res=await fetch('/api/logout',{method:'POST',signal:AbortSignal.timeout(8000)});if(!res.ok)throw new Error('退出失败，请重试。');clearPrivateData();showLogin()}catch(e){notice(e.message||'退出失败，请重试。')}finally{b.disabled=false}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.authed&&!demo){clearTimeout(state.timer);poll()}});
+function hideTip(){state.tipAnchor=null;state.tipKind=null;$('tip').hidden=true}
+function showTip(anchor,kind){if(topology.drag?.moved)return;const d=state.data||{},c=d.official?.cell||{},v=d.device||{};const rows=kind==='tower'?[['运营商',c.provider],['网络',c.type],['频段',c.band],['RSRP',c.rsrp==null?'—':c.rsrp+' dBm'],['RSRQ',c.rsrq==null?'—':c.rsrq+' dB'],['SINR',c.sinr==null?'—':c.sinr+' dB'],['PCI',c.pci]]:[['运行时长',duration(v.boot_time)],['温度',temp(v.cpu_temp)===null?'—':temp(v.cpu_temp).toFixed(1)+'°C'],['CPU',number(v.cpu_usage)===null?'—':v.cpu_usage+'%'],['内存',number(v.mem_usage)===null?'—':v.mem_usage+'%'],['设备型号',d.version?.model]];const tip=$('tip');tip.replaceChildren();const title=document.createElement('h3');title.textContent=kind==='tower'?'基站信号':'设备信息';tip.append(title);for(const [k,v]of rows){const row=document.createElement('div'),label=document.createElement('span'),val=document.createElement('b');row.className='tipRow';label.textContent=k;val.textContent=v==null||v===''?'—':v;row.append(label,val);tip.append(row)}tip.hidden=false;state.tipAnchor=anchor;state.tipKind=kind;const rect=anchor.getBoundingClientRect(),bounds=tip.getBoundingClientRect();tip.style.left=Math.max(12,Math.min(innerWidth-bounds.width-12,rect.left+rect.width/2-bounds.width/2))+'px';tip.style.top=Math.max(12,rect.top-bounds.height-12<12?Math.min(innerHeight-bounds.height-12,rect.bottom+12):rect.top-bounds.height-12)+'px'}
+for(const [id,kind]of [['towerNode','tower'],['deviceNode','device']]){const node=$(id);node.addEventListener('mouseenter',()=>showTip(node,kind));node.addEventListener('mouseleave',hideTip);node.addEventListener('focus',()=>showTip(node,kind));node.addEventListener('blur',hideTip);node.addEventListener('click',()=>showTip(node,kind))}document.addEventListener('click',e=>{if(!e.target.closest('#towerNode,#deviceNode'))hideTip()});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});window.addEventListener('scroll',hideTip,{passive:true});window.addEventListener('resize',()=>{chart();queueLayout();hideTip()});
+const DEMO={ms:168,version:{model:'V50',nickname:'中兴 V50',app_ver:'4.1.5',app_ver_code:'20260919'},needToken:true,selinux:{selinux:'Enforcing'},deviceStatus:200,device:{boot_time:211335423,daily_data:7.82*1073741824,monthly_data:128.6*1073741824,cpu_temp:36240,cpu_usage:22.8,mem_usage:57.4,internal_used_storage:6.4*1073741824,internal_total_storage:12.8*1073741824},official:{lanIp:'192.168.0.1',staNum:5,rx:3.28*1048576,tx:256*1024,monthlyBytes:128.6*1073741824,cell:{provider:'中国移动',type:'5G',rsrp:-79,rsrq:-9,sinr:21,pci:482,cellId:'0x1A2B3C4D',band:'n41'},clients:[{name:'iPhone 16 Pro',ip:'192.168.0.12',mac:'A4:83:E7:12:34:56',wired:false},{name:'MacBook Pro',ip:'192.168.0.14',mac:'3C:22:FB:11:22:33',wired:false},{name:'iPad Air',ip:'192.168.0.15',mac:'B8:27:EB:AA:BB:CC',wired:false},{name:'客厅电视',ip:'192.168.0.16',mac:'D8:3A:DD:44:55:66',wired:false},{name:'NAS',ip:'192.168.0.18',mac:'E0:18:AB:01:02:03',wired:true}]},officialUpdatedAt:Date.now(),officialStale:false,dataLimit:{enabled:true,maxBytes:500*1073741824,period:'monthly',reference:'android'}};
+async function boot(){setupTopology();fitPackets();chart();drawClients(null);if(demo){$('demoNotice').hidden=false;hideLogin();const now=Date.now();for(let i=0;i<60;i++)state.history.push({at:now-(59-i)*3200,rx:(1.8+Math.sin(i*.34)*.8+Math.cos(i*.73)*.3+(i>24&&i<34?1.6:0))*1048576,tx:(.13+Math.sin(i*.22)*.07)*1048576});state.history[state.history.length-1]={at:now,rx:DEMO.official.rx,tx:DEMO.official.tx};chart();render(DEMO);return}try{const r=await fetch('/api/session',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(r.ok){hideLogin();poll()}else showLogin()}catch{showLogin('暂时无法连接监控服务，请稍后重试。')}}
+setInterval(()=>{if(!document.hidden)updateTime()},1000);boot();
 })();
 </script>
 </body>

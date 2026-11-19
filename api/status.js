@@ -8,7 +8,7 @@ const GO_SET = '/api/goform/goform_set_cmd_process';
 const cookieCache = new Map();
 
 function cacheKey(base, token) {
-  return base + '|' + String(token).slice(0, 12);
+  return base + '|' + sha256Hex(String(token));
 }
 
 async function loginOfficial(base, token) {
@@ -52,7 +52,7 @@ async function loginOfficial(base, token) {
 async function getOfficialCookie(base, token) {
   const key = cacheKey(base, token);
   const hit = cookieCache.get(key);
-  if (hit && hit.ck && Date.now() < hit.exp) return hit.ck;
+  if (hit && Date.now() < hit.exp) return hit.ck;
 
   let ck = '';
   const saved = await fetchJson(base + '/api/get_cookie', authHeaders('/api/get_cookie', 'GET', token), 6000);
@@ -85,7 +85,7 @@ async function fetchOfficial(base, token) {
       'lan_ipaddr', 'wifi_access_sta_num', 'realtime_rx_thrpt', 'realtime_tx_thrpt',
       'network_provider', 'network_type', 'Z5g_rsrp', 'nr_rsrq', 'Nr_snr', 'Nr_pci', 'Nr_cell_id',
       'lte_rsrp', 'lte_rsrq', 'Lte_snr', 'Lte_pci', 'Lte_cell_id', 'band',
-      'station_list', 'lan_station_list'
+      'station_list', 'lan_station_list', 'monthly_rx_bytes', 'monthly_tx_bytes'
     ].join(',');
 
     const res = await fetchJson(
@@ -94,7 +94,8 @@ async function fetchOfficial(base, token) {
       6000
     );
 
-    if (!res.ok || !res.data) {
+    if (!res.ok || !res.data || res.data.loginfo === 'no' || res.data.result === 'failure' ||
+        !['lan_ipaddr', 'wifi_access_sta_num', 'realtime_rx_thrpt', 'station_list'].some(k => k in res.data)) {
       cookieCache.delete(cacheKey(base, token));
       return null;
     }
@@ -120,13 +121,16 @@ async function fetchOfficial(base, token) {
         };
       });
     };
-    const is5g = d.Z5g_rsrp != null && d.Z5g_rsrp !== '';
+    const nrRsrp = num(d.Z5g_rsrp);
+    const is5g = nrRsrp != null && nrRsrp < 0 && nrRsrp > -200;
 
     return {
       lanIp: d.lan_ipaddr || null,
       staNum: num(d.wifi_access_sta_num),
       rx: num(d.realtime_rx_thrpt),
       tx: num(d.realtime_tx_thrpt),
+      monthlyBytes: num(d.monthly_rx_bytes) != null && num(d.monthly_tx_bytes) != null
+        ? num(d.monthly_rx_bytes) + num(d.monthly_tx_bytes) : null,
       cell: {
         provider: d.network_provider || '',
         type: d.network_type === '20' || d.network_type === '5G' ? '5G'
@@ -141,38 +145,42 @@ async function fetchOfficial(base, token) {
       },
       clients: mapClients(parseList(d.station_list), false)
         .concat(mapClients(parseList(d.lan_station_list), true))
-        .slice(0, 6)
     };
   } catch (e) {
     return null;
   }
 }
 
-// 上次成功的官方数据，用于官方后台变慢时兜底
-let lastOfficial = { data: null, at: 0 };
-
-// 官方链路最长占用 4.5 秒，超时先用 2 分钟内的旧数据
+// 按设备隔离；预算超时后原查询可完成并更新缓存，下一轮复用同一进行中的查询。
+const officialCache = new Map();
 async function officialWithBudget(base, token) {
-  let timer = null;
-  const budget = new Promise(function (resolve) {
-    timer = setTimeout(function () { resolve(null); }, 4500);
-  });
-  const fresh = await Promise.race([fetchOfficial(base, token), budget]);
+  const key = cacheKey(base, token);
+  if (!officialCache.has(key)) {
+    if (officialCache.size >= 20) officialCache.delete(officialCache.keys().next().value);
+    officialCache.set(key, { data: null, at: 0, pending: null });
+  }
+  const entry = officialCache.get(key);
+  if (!entry.pending) {
+    entry.pending = fetchOfficial(base, token).then(data => {
+      if (data) { entry.data = data; entry.at = Date.now(); }
+      return data;
+    }).finally(() => { entry.pending = null; });
+  }
+  let timer;
+  const fresh = await Promise.race([
+    entry.pending,
+    new Promise(resolve => { timer = setTimeout(() => resolve(null), 4500); })
+  ]);
   clearTimeout(timer);
-
-  if (fresh) {
-    lastOfficial = { data: fresh, at: Date.now() };
-    return fresh;
-  }
-  if (lastOfficial.data && Date.now() - lastOfficial.at < 120000) {
-    return lastOfficial.data;
-  }
-  return null;
+  const valid = entry.data && Date.now() - entry.at < 120000;
+  return { data: valid ? entry.data : null, updatedAt: valid ? entry.at : null, stale: !fresh };
 }
 
 function isLocal(req) {
-  const h = String(req.headers.host || '').split(':')[0].toLowerCase();
-  return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]';
+  try {
+    const h = new URL('http://' + (req.headers.host || '')).hostname.toLowerCase();
+    return ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(h);
+  } catch { return false; }
 }
 
 function allowOverride(req) {
@@ -183,7 +191,7 @@ function allowOverride(req) {
 let staticCache = { key: '', at: 0, data: null };
 
 async function fetchStatic(base, token) {
-  const key = base + '|' + String(token).slice(0, 12);
+  const key = cacheKey(base, token);
   if (staticCache.key === key && staticCache.data && Date.now() - staticCache.at < 30000) {
     return staticCache.data;
   }
@@ -197,7 +205,32 @@ async function fetchStatic(base, token) {
   return data;
 }
 
+// 配额配置每分钟读取一次；失败也短期缓存，避免反复打不支持的接口。
+const limitCache = new Map();
+async function fetchDataLimit(base, token) {
+  const key = cacheKey(base, token);
+  const hit = limitCache.get(key);
+  if (hit && Date.now() - hit.at < 60000) return hit.pending || hit.data;
+  if (limitCache.size >= 20) limitCache.delete(limitCache.keys().next().value);
+  const entry = { at: Date.now(), data: null, pending: null };
+  limitCache.set(key, entry);
+  entry.pending = fetchJson(base + '/api/get_data_limit', authHeaders('/api/get_data_limit', 'GET', token), TIMEOUT)
+    .then(res => {
+      if (!res.ok || !res.data || !('data_flow_limit_enabled' in res.data)) return null;
+      const d = res.data;
+      const maxBytes = Number(d.data_flow_max_limit);
+      return {
+        enabled: d.data_flow_limit_enabled === '1' || d.data_flow_limit_enabled === true,
+        maxBytes: Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : null,
+        period: d.data_flow_check_daily_or_monthly === 'daily' ? 'daily' : 'monthly',
+        reference: ['android', 'ufi'].includes(d.data_check_reference) ? 'android' : 'default'
+      };
+    }).then(data => { entry.data = data; return data; }).finally(() => { entry.pending = null; });
+  return entry.pending;
+}
+
 module.exports = async function handler(req, res) {
+  res.setHeader('cache-control', 'no-store');
   if (req.method !== 'GET') {
     res.status(405).json({ error: '只支持 GET' });
     return;
@@ -229,7 +262,8 @@ module.exports = async function handler(req, res) {
   const results = await Promise.all([
     fetchStatic(base, token),
     fetchJson(base + '/api/baseDeviceInfo', authHeaders('/api/baseDeviceInfo', 'GET', token), TIMEOUT),
-    fetchJson(base + '/api/AT?command=AT%2BCSQ&slot=0', authHeaders('/api/AT', 'GET', token), TIMEOUT)
+    fetchJson(base + '/api/AT?command=AT%2BCSQ&slot=0', authHeaders('/api/AT', 'GET', token), TIMEOUT),
+    fetchDataLimit(base, token)
   ]);
 
   const stat = results[0];
@@ -255,7 +289,11 @@ module.exports = async function handler(req, res) {
     deviceStatus: info.status,
     deviceError: info.ok ? null : (info.data && info.data.error) || ('设备返回 HTTP ' + info.status),
     at: at.ok ? at.data : null,
-    official: official,
+    official: official.data,
+    officialUpdatedAt: official.updatedAt,
+    officialStale: official.stale,
+    dataLimit: results[3],
+    sampledAt: Date.now(),
     allowOverride: allow,
     usingOverride: useOverride
   });

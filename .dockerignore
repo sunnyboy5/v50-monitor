@@ -1,5 +1,9 @@
 .vercel
 .env.local
+.env
+.env.*
+.git
+tests
 local-test.mjs
 node_modules
 *.log

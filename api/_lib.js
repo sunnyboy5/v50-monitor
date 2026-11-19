@@ -2,7 +2,7 @@ const crypto = require('crypto');
 
 const UFI_SECRET = 'minikano_kOyXz0Ciz4V7wR0IeKmJFYFQ20jd';
 const COOKIE = 'ufi_session';
-const TTL_SECONDS = 7 * 24 * 3600;
+const TTL_SECONDS = 30 * 24 * 3600;
 
 // 支持两种写法：
 // 1) DEVICE_BASE = https://tunnel.example.com:8443
@@ -152,6 +152,7 @@ async function fetchJson(url, headers, timeoutMs) {
 }
 
 module.exports = {
+  TTL_SECONDS,
   deviceBase,
   deviceBaseFrom,
   tokenHash,
